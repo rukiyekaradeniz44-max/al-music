@@ -1,0 +1,43 @@
+AL MUSIC - İnternete Yayınlama Kılavuzu (Adım Adım)
+====================================================
+
+Bu paket hem bilgisayarında (baslat_windows.bat) hem de internette
+(Render veya Railway üzerinde) çalışmaya hazırdır.
+
+Adım 1: Dosyaları GitHub'a yükle
+- https://github.com adresinde ücretsiz bir hesap aç.
+- Yeni bir depo (Repository) oluştur (ör. "al-music").
+- ZIP içindeki "AL_MUSIC" klasörünün dosyalarını o depoya yükle.
+  (Dikkat: gizli anahtarların olduğu "ayarlar.env" dosyasını yükleme!)
+
+Adım 2: Render veya Railway'de yayına al
+- Render (https://render.com) için:
+  1. "New +" -> "Blueprint" veya "Web Service" seç.
+  2. GitHub'daki "al-music" deponu bağla.
+  3. Docker ve render.yaml ayarları otomatik algılanır.
+  4. "Create Web Service" / "Deploy" düğmesine bas.
+- Railway (https://railway.app) için:
+  1. "New Project" -> "Deploy from GitHub repo" seç.
+  2. "al-music" deponu seç, otomatik kurulum başlar.
+
+Adım 3: İsteğe bağlı ortam değişkenleri (Environment Variables)
+- HEARTMULA_SPACE  : mrfakename/HeartMuLa (varsayılan)
+- FALLBACK_TO_SYNTH: 1 (HeartMuLa meşgulse yedek MP3 üretir)
+- HF_TOKEN         : Hugging Face tokenin varsa (daha yüksek kota için)
+- MUSIC_API_URL    : İleride başka bir AI müzik servisi bağlarsan
+
+Adım 4: Özel alan adı (İsteğe bağlı)
+- Render/Railway panelindeki "Custom Domains" bölümünden kendi alan adını
+  (ör. almusic.com) bağlayabilirsin. HTTPS otomatik aktif olur.
+
+Önemli Not:
+- Ücretsiz planlarda sunucu bir süre kullanılmayınca uykuya geçebilir ve
+  diske kaydedilen geçici MP3/MP4 dosyaları yeniden başlatmada silinebilir.
+- Bir sonraki aşamada kalıcı kullanıcı hesabı + kredi + bulut dosya depolama
+  (Supabase / R2) ekleyerek tam Suno benzeri platforma geçebilirsin.
+
+Adım 5: Google'da görünmek (Search Console)
+- Site yayına alınınca https://search.google.com/search-console adresine gir.
+- Sitenin adresini ekle (ör. https://al-music.onrender.com).
+- "Site Haritaları (Sitemaps)" bölümüne "sitemap.xml" yazıp gönder.
+- robots.txt ve sitemap.xml dosyaları server.py içinde otomatik hazırdır.

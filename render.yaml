@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: al-music
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: HEARTMULA_SPACE
+        value: mrfakename/HeartMuLa
+      - key: FALLBACK_TO_SYNTH
+        value: "1"
+      - key: HF_TOKEN
+        sync: false
+      - key: MUSIC_API_URL
+        sync: false
+      - key: MUSIC_API_KEY
+        sync: false
