@@ -392,6 +392,7 @@ def sitemap_xml(request: Request):
 
 
 @app.get("/health")
+@app.head("/health")
 def health_check():
     api_url = os.getenv("MUSIC_API_URL", "").strip()
     return {
