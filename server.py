@@ -90,7 +90,7 @@ def get_heartmula_client() -> Any:
 
         kwargs: dict[str, Any] = {"verbose": False}
         if HF_TOKEN:
-            kwargs["hf_token"] = HF_TOKEN
+            kwargs["token"] = HF_TOKEN
         _gradio_client = Client(SPACE_ID, **kwargs)
     return _gradio_client
 
@@ -392,7 +392,6 @@ def sitemap_xml(request: Request):
 
 
 @app.get("/health")
-@app.head("/health")
 def health_check():
     api_url = os.getenv("MUSIC_API_URL", "").strip()
     return {
