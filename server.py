@@ -104,7 +104,7 @@ class MusicRequest(BaseModel):
     style: str = Field(default="Türkçe Pop", max_length=100)
     tempo: str = Field(default="Orta", max_length=60)
     mood: str = Field(default="Duyguya göre otomatik", max_length=120)
-    duration: int = Field(default=60, ge=15, le=180)
+    duration: int = Field(default=0, ge=0, le=360)
     instruments: List[str] = Field(default_factory=list, max_length=60)
     instrumental: bool = True
 
@@ -162,6 +162,19 @@ def midi_to_hz(midi_note: float) -> float:
     return 440.0 * (2.0 ** ((midi_note - 69.0) / 12.0))
 
 
+def estimate_duration(lyrics: str, requested: int) -> int:
+    """Süre 0 (Otomatik) ise söz uzunluğuna göre doğal süre (en fazla 360 sn) belirler."""
+    if requested and requested > 0:
+        return max(15, min(360, int(requested)))
+    text = (lyrics or "").strip()
+    if not text or text == "[Instrumental]":
+        return 90
+    words = len(text.split())
+    # Ortalama şarkı akışı: ~2.1 kelime/sn + giriş/çıkış payı
+    est = int(words / 2.1) + 25
+    return max(60, min(360, est))
+
+
 def create_rich_track_wav(
     output_path: Path,
     duration_sec: int = 60,
@@ -171,21 +184,22 @@ def create_rich_track_wav(
     instruments: Optional[List[str]] = None,
 ) -> None:
     """
-    Yedek yerel çok kanallı enstrümantal sentezleyici:
-    HeartMuLa ulaşılamaz/meşgul olduğunda 30–120 sn arası enstrümantal parça üretir.
+    Yumuşak, temiz ve cızırtısız yerel enstrümantal sentezleyici:
+    Beyaz gürültü (radyo paraziti) içermez; 44.1 kHz alçak geçiren filtreli
+    sıcak piyano/pad tınısı ve yumuşak bas kullanır.
     """
-    duration_sec = max(15, min(180, int(duration_sec or 60)))
-    sample_rate = 22050
+    duration_sec = max(20, min(180, int(duration_sec or 60)))
+    sample_rate = 44100
 
     bpm_map = {
-        "Çok yavaş": 70,
-        "Yavaş": 82,
-        "Orta": 100,
-        "Orta-hareketli": 114,
-        "Hareketli": 126,
-        "Çok hareketli": 140,
+        "Çok yavaş": 68,
+        "Yavaş": 78,
+        "Orta": 92,
+        "Orta-hareketli": 106,
+        "Hareketli": 118,
+        "Çok hareketli": 128,
     }
-    bpm = bpm_map.get(tempo, 100)
+    bpm = bpm_map.get(tempo, 92)
     beat_dur = 60.0 / bpm
     bar_dur = beat_dur * 4.0
     total_bars = max(4, int(round(duration_sec / bar_dur)))
@@ -193,7 +207,6 @@ def create_rich_track_wav(
 
     style_low = (style or "").lower()
     mood_low = (mood or "").lower()
-    inst_text = " ".join(instruments or []).lower()
 
     if any(k in style_low for k in ("arabesk", "sanat", "oryantal", "arap", "fantazi", "bozlak", "uzun hava")) or any(
         k in mood_low for k in ("mistik", "gizemli")
@@ -212,18 +225,11 @@ def create_rich_track_wav(
         scale = [0, 2, 4, 5, 7, 9, 11, 12]
         chords = [[0, 4, 7], [7, 11, 14], [9, 12, 16], [5, 9, 12]]
 
-    bright_lead = any(k in inst_text for k in ("bağlama", "kanun", "ud", "gitar", "keman", "klarnet", "zurna")) or any(
-        k in style_low for k in ("rock", "pop", "arabesk", "halay", "oyun")
-    )
-    soft_drums = any(k in style_low for k in ("ninni", "ambient", "sinematik", "orkestra", "piyano", "akustik", "lo-fi"))
-    seed_val = abs(hash((style, mood, tempo, duration_sec, tuple(instruments or [])))) % (2**31)
-    rng = random.Random(seed_val)
-
-    verse_motif = [rng.choice([0, 2, 3, 4, 5]) for _ in range(8)]
-    chorus_motif = [rng.choice([4, 5, 6, 7, 4, 2, 3, 4]) for _ in range(8)]
+    verse_motif = [0, 2, 4, 3, 2, 0, 1, 2]
+    chorus_motif = [4, 5, 7, 5, 4, 3, 2, 4]
 
     buf = [0.0] * total_samples
-    delay_samples = int(beat_dur * 0.75 * sample_rate)
+    delay_samples = int(beat_dur * 0.5 * sample_rate)
 
     def add_sample(idx: int, val: float) -> None:
         if 0 <= idx < total_samples:
@@ -244,53 +250,30 @@ def create_rich_track_wav(
         bar_start = int(bar * bar_dur * sample_rate)
         bar_len = int(bar_dur * sample_rate)
 
-        pad_gain = 0.08 if section == "chorus" else 0.055
+        # 1) Sıcak, saf sinüs akor pad (sıfır cızırtı)
+        pad_gain = 0.12 if section == "chorus" else 0.085
         chord_freqs = [midi_to_hz(root - 12 + n) for n in chord]
         for i in range(bar_len):
             t = i / sample_rate
-            env = min(1.0, i / (sample_rate * 0.25)) * min(1.0, (bar_len - i) / (sample_rate * 0.3))
-            s = sum(math.sin(2 * math.pi * f * t) + 0.2 * math.sin(4 * math.pi * f * t) for f in chord_freqs)
+            env = min(1.0, i / (sample_rate * 0.35)) * min(1.0, (bar_len - i) / (sample_rate * 0.45))
+            s = sum(math.sin(2 * math.pi * f * t) for f in chord_freqs)
             add_sample(bar_start + i, (s / len(chord_freqs)) * pad_gain * env)
 
+        # 2) Yumuşak derin bas (yalnızca saf sinüs)
         if section != "intro":
             bass_root = midi_to_hz(root - 24 + chord[0])
-            bass_fifth = midi_to_hz(root - 24 + chord[0] + 7)
-            for b in range(4):
-                bf = bass_root if b % 2 == 0 else bass_fifth
+            for b in (0, 2):
                 b_start = bar_start + int(b * beat_dur * sample_rate)
-                b_len = int(beat_dur * 0.85 * sample_rate)
-                b_gain = 0.19 if section == "chorus" else 0.14
+                b_len = int(beat_dur * 1.4 * sample_rate)
+                b_gain = 0.18 if section == "chorus" else 0.13
                 for i in range(b_len):
                     t = i / sample_rate
-                    env = min(1.0, i / (sample_rate * 0.02)) * math.exp(-3.2 * t / beat_dur)
-                    s = math.sin(2 * math.pi * bf * t) + 0.35 * math.sin(4 * math.pi * bf * t)
-                    add_sample(b_start + i, s * b_gain * env)
+                    env = min(1.0, i / (sample_rate * 0.04)) * math.exp(-2.2 * t / beat_dur)
+                    add_sample(bar_start + (b_start - bar_start) + i, math.sin(2 * math.pi * bass_root * t) * b_gain * env)
 
-        if section in ("verse", "chorus"):
-            drum_scale = 0.45 if soft_drums else (1.0 if section == "chorus" else 0.72)
-            for b in range(4):
-                beat_idx = bar_start + int(b * beat_dur * sample_rate)
-                if b in (0, 2):
-                    k_len = int(0.18 * sample_rate)
-                    for i in range(k_len):
-                        t = i / sample_rate
-                        freq = 125.0 * math.exp(-16.0 * t) + 46.0
-                        add_sample(beat_idx + i, math.sin(2 * math.pi * freq * t) * 0.30 * drum_scale * math.exp(-14.0 * t))
-                if b in (1, 3):
-                    s_len = int(0.11 * sample_rate)
-                    for i in range(s_len):
-                        t = i / sample_rate
-                        add_sample(beat_idx + i, (rng.random() * 2.0 - 1.0) * 0.14 * drum_scale * math.exp(-26.0 * t))
-                for half in (0, 0.5):
-                    h_idx = beat_idx + int(half * beat_dur * sample_rate)
-                    h_len = int(0.035 * sample_rate)
-                    h_gain = 0.045 * drum_scale * (1.0 if half == 0 else 0.65)
-                    for i in range(h_len):
-                        t = i / sample_rate
-                        add_sample(h_idx + i, (rng.random() * 2.0 - 1.0) * h_gain * math.exp(-65.0 * t))
-
+        # 3) Yumuşak piyano / elektrik piyano melodisi (harmonikler çok düşük, beyaz gürültü YOK)
         motif = chorus_motif if section == "chorus" else verse_motif
-        steps = 8 if section == "chorus" else (4 if section == "verse" else 2)
+        steps = 4 if section in ("verse", "chorus") else 2
         step_dur = bar_dur / steps
         octave_shift = 12 if section == "chorus" else 0
         lead_gain = 0.17 if section == "chorus" else (0.13 if section == "verse" else 0.09)
@@ -301,32 +284,33 @@ def create_rich_track_wav(
                 note_midi = root
             nf = midi_to_hz(note_midi)
             n_start = bar_start + int(st * step_dur * sample_rate)
-            n_len = int(step_dur * 0.92 * sample_rate)
+            n_len = int(step_dur * 1.15 * sample_rate)
             for i in range(n_len):
                 t = i / sample_rate
-                vib = 1.0 + (0.004 * math.sin(2 * math.pi * 5.2 * t) if i > sample_rate * 0.08 else 0.0)
-                env = min(1.0, i / (sample_rate * 0.025)) * math.exp(-2.1 * t / max(0.2, step_dur))
-                if bright_lead:
-                    s = (
-                        math.sin(2 * math.pi * nf * vib * t)
-                        + 0.42 * math.sin(4 * math.pi * nf * vib * t)
-                        + 0.18 * math.sin(6 * math.pi * nf * vib * t)
-                    )
-                else:
-                    s = math.sin(2 * math.pi * nf * vib * t) + 0.25 * math.sin(4 * math.pi * nf * vib * t)
-                sample_val = s * lead_gain * env
-                add_sample(n_start + i, sample_val)
-                add_sample(n_start + i + delay_samples, sample_val * 0.22)
+                env = min(1.0, i / (sample_rate * 0.03)) * math.exp(-2.4 * t / max(0.3, step_dur))
+                s = math.sin(2 * math.pi * nf * t) + 0.15 * math.sin(4 * math.pi * nf * t)
+                val = s * lead_gain * env
+                add_sample(n_start + i, val)
+                add_sample(n_start + i + delay_samples, val * 0.18)
 
-    fade_in = min(int(sample_rate * 1.2), total_samples // 6)
-    fade_out = min(int(sample_rate * 2.5), total_samples // 5)
+    # Yumuşak alçak geçiren filtre (tiz sertliği tamamen alır)
+    alpha = 0.18
+    prev = 0.0
+    for i in range(total_samples):
+        prev = prev + alpha * (buf[i] - prev)
+        buf[i] = prev
+
+    # Başta ve sonda yumuşak geçiş
+    fade_in = min(int(sample_rate * 1.5), total_samples // 6)
+    fade_out = min(int(sample_rate * 3.0), total_samples // 5)
     for i in range(fade_in):
         buf[i] *= i / max(1, fade_in)
     for i in range(fade_out):
         buf[total_samples - 1 - i] *= i / max(1, fade_out)
 
+    # Güvenli normalizasyon (asla patlama/cızırtı yapmaz)
     peak = max((abs(x) for x in buf), default=1.0)
-    norm = 0.88 / peak if peak > 0 else 1.0
+    norm = 0.72 / peak if peak > 0 else 1.0
 
     with wave.open(str(output_path), "w") as wav_file:
         wav_file.setnchannels(1)
@@ -408,7 +392,7 @@ def health_check():
 async def generate_music(req: MusicRequest):
     slug = safe_slug(req.title)
     uid = uuid.uuid4().hex[:8]
-    duration = max(15, min(180, int(req.duration or 60)))
+    duration = estimate_duration(req.lyrics if not req.instrumental else '', req.duration)
 
     # 1) Eğer özel bir HTTP MUSIC_API_URL verilmişse önce onu kullan
     api_url = os.getenv("MUSIC_API_URL", "").strip()
