@@ -5,1278 +5,253 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AL MUSIC - Hayallerden Melodilere</title>
   <meta name="description" content="AL MUSIC ile kendi şarkını oluştur, sözlerini müziğe dönüştür, MP3 olarak indir ve fotoğraf + müzikten MP4 klip hazırla.">
-  <meta name="keywords" content="AL MUSIC, yapay zeka müzik, AI şarkı oluşturucu, MP3 indir, MP4 klip hazırlama, HeartMuLa">
-  <meta name="robots" content="index, follow">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="AL MUSIC - Hayallerden Melodilere">
-  <meta property="og:description" content="Kendi müzik stüdyon: şarkı sözü yaz, yapay zekâ ile müzik üret, MP3 ve MP4 klip olarak indir.">
-  <meta property="og:locale" content="tr_TR">
   <style>
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #101020;
-      color: #fff;
-    }
-    header {
-      padding: 22px;
-      background: #191932;
-      border-bottom: 1px solid #34345b;
-    }
-    header h1 { margin: 0; color: #b69aff; }
-    header p { margin-bottom: 0; color: #c5c5d8; }
-    .hero {
-      margin: 10px 18px 0;
-      padding: 18px 22px;
-      border: 1px solid #51417c;
-      border-radius: 16px;
-      background: radial-gradient(circle at 85% 15%, #40306d 0, #211d42 36%, #191932 78%);
-    }
+    body { margin: 0; font-family: Arial, sans-serif; background: #101020; color: #fff; font-size: 14px; }
+    .hero { margin: 10px 18px 0; padding: 14px 18px; border: 1px solid #51417c; border-radius: 16px; background: radial-gradient(circle at 85% 15%, #40306d 0, #211d42 36%, #191932 78%); }
     .hero-top { display:flex; align-items:center; justify-content:space-between; gap:24px; }
     .top-logo { display:flex; align-items:center; gap:12px; flex:0 0 auto; padding:10px 14px 10px 10px; border-radius:14px; background:linear-gradient(135deg,#292044,#1c1c38); border:1px solid #51417c; }
-    .top-logo-mark { display:grid; place-items:center; width:52px; height:52px; border-radius:14px; background:linear-gradient(135deg,#9c78f0,#6845c7); color:white; font-size:31px; box-shadow:0 5px 18px #0005; }
-    .top-logo strong { display:block; color:#d8caff; font-size:20px; letter-spacing:.2px; }
+    .top-logo-mark { display:grid; place-items:center; width:52px; height:52px; border-radius:14px; background:linear-gradient(135deg,#9c78f0,#6845c7); color:white; font-size:31px; }
+    .top-logo strong { display:block; color:#d8caff; font-size:20px; }
     .top-logo small { display:block; color:#aaa0c8; font-size:10px; letter-spacing:1.4px; margin-top:3px; }
     .hero-heading { text-align: right; margin-left: auto; max-width: 760px; }
     .hero h2 { margin: 0 0 8px; font-size: clamp(23px, 3vw, 34px); }
-    .hero p { color: #d4cde9; line-height: 1.4; max-width: 760px; margin-left: auto; }
-    .studio-logo { display:flex; align-items:center; gap:10px; margin:0 0 18px; padding:12px 10px; border-radius:12px; background:linear-gradient(135deg,#292044,#1c1c38); border:1px solid #51417c; }
-    .studio-logo-mark { display:grid; place-items:center; width:42px; height:42px; flex:0 0 42px; border-radius:12px; background:linear-gradient(135deg,#9c78f0,#6845c7); color:white; font-size:25px; box-shadow:0 5px 18px #0005; }
-    .studio-logo strong { display:block; color:#d8caff; font-size:17px; letter-spacing:.2px; }
-    .studio-logo small { display:block; color:#aaa0c8; font-size:10px; letter-spacing:1.4px; margin-top:3px; }
-    .hero-actions { display:flex; gap:10px; flex-wrap:wrap; }
-    .quick-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:16px; }
-    .quick-card { padding:12px; border:1px solid #45456c; border-radius:10px; background:#222242; }
-    .quick-card strong { display:block; color:#e2d8ff; margin-bottom:4px; }
-    .secondary { padding:10px 13px; border:1px solid #6c5b9d; border-radius:9px; background:#29294c; color:#fff; cursor:pointer; }
-    .secondary:hover { background:#3b3264; }
-    .status-card { padding:12px; border:1px solid #45456c; border-radius:10px; background:#14142a; margin-top:12px; }
-    .status-list { margin:8px 0 0; padding-left:20px; line-height:1.6; }
-    .media-preview { width:100%; max-height:260px; object-fit:contain; display:none; margin-top:12px; border-radius:10px; background:#080812; }
-    .field-hint { color:#aaa6c4; font-size:12px; line-height:1.45; }
-    .inline-check { display:flex; align-items:center; gap:8px; margin:10px 0; }
-    .inline-check input { width:auto; }
-    .work-item { padding:10px; border:1px solid #45456c; border-radius:9px; margin:8px 0; background:#20203d; }
-    .work-item small { display:block; color:#bbb5d3; margin-top:4px; }
-    .pill { display:inline-block; padding:4px 8px; border-radius:20px; background:#3b3264; color:#e4d9ff; font-size:12px; }
-    /* Düzenli üç sütunlu çalışma alanı */
-    .layout { grid-template-columns: 250px minmax(0, 1fr) 250px; gap: 14px; }
+    .hero p { color: #d4cde9; line-height: 1.4; }
+    .layout { display: grid; grid-template-columns: 250px minmax(0, 1fr) 250px; gap: 12px; padding: 14px; align-items: start; }
+    nav, main, aside { min-width: 0; background: #191932; border: 1px solid #34345b; border-radius: 14px; padding: 14px; }
     nav { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
-    nav details[open] .nav-links { display:grid; grid-template-columns:1fr; gap:2px; }
-    nav details { margin: 7px 0; border: 1px solid #34345b; border-radius: 9px; background: #15152b; }
-    nav summary { list-style: none; cursor: pointer; padding: 11px 12px; color: #d8caff; font-weight: 700; display:flex; align-items:center; justify-content:space-between; gap:8px; }
-    nav summary::-webkit-details-marker { display:none; }
-    nav summary::after { content: "▾"; color:#b69aff; transition:transform .2s; }
-    nav details:not([open]) summary::after { transform:rotate(-90deg); }
-    nav details .nav-links { padding: 0 7px 7px; }
-    nav button { margin: 4px 0; padding: 10px 11px; }
-    .music-settings-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap: 10px 14px; }
-    .music-field { min-width:0; padding:10px; border:1px solid #34345b; border-radius:10px; background:#15152b; }
-    .music-field label { margin-top:0; }
-    .music-field textarea { min-height:150px; }
-    .mode-choice { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:12px 0 16px; }
-    .mode-choice button { padding:13px; border:1px solid #5b4b86; border-radius:10px; background:#222242; color:#fff; cursor:pointer; font-weight:700; }
-    .mode-choice button.active { background:#6845c7; border-color:#b69aff; }
-    .mode-description { color:#c5c5d8; font-size:12px; margin:6px 0 0; }
-    .nav-callout { margin:10px 0; padding:11px; border:1px solid #51417c; border-radius:10px; background:#211d42; color:#d8caff; font-size:13px; line-height:1.45; }
-    @media (max-width: 1100px) { .layout { grid-template-columns:220px minmax(0,1fr); } .layout > aside { grid-column:1 / -1; } }
-    @media (max-width:700px) { .quick-grid { grid-template-columns:1fr; } .hero { margin:10px 10px 0; } .hero-top { align-items:flex-start; gap:12px; } .top-logo { padding:7px; gap:8px; } .top-logo-mark { width:40px; height:40px; font-size:24px; } .top-logo strong { font-size:15px; } .top-logo small { font-size:8px; letter-spacing:.8px; } .hero-heading { text-align:right; } .hero-heading h2 { font-size:20px; } .hero-heading .pill, .hero-heading p { display:none; } .hero p { margin-left:0; } }
-    @media (max-width:420px) { .hero-top { flex-direction:column; } .hero-heading { width:100%; } .hero-heading .pill, .hero-heading p { display:block; } }
-    .layout {
-      display: grid;
-      grid-template-columns: 250px minmax(0, 1fr) 250px;
-      gap: 14px;
-      padding: 18px;
-      align-items: start;
-    }
-    nav, main, aside {
-      min-width: 0;
-      background: #191932;
-      border: 1px solid #34345b;
-      border-radius: 14px;
-      padding: 18px;
-    }
-    nav button {
-      display: block;
-      width: 100%;
-      padding: 13px;
-      margin: 8px 0;
-      border: 0;
-      border-radius: 9px;
-      background: #29294c;
-      color: #fff;
-      text-align: left;
-      cursor: pointer;
-      font-size: 14px;
-    }
+    nav button { display: block; width: 100%; padding: 10px; margin: 4px 0; border: 0; border-radius: 9px; background: #29294c; color: #fff; text-align: left; cursor: pointer; font-size: 13px; }
     nav button:hover, nav button.active { background: #6845c7; }
-    h2 { color: #c6adff; }
-    h3 { color: #d8caff; margin-top: 24px; }
-    label { display: block; margin: 12px 0 6px; }
-    select, textarea, input:not([type="checkbox"]):not([type="range"]):not([type="file"]) {
-      width: 100%;
-      padding: 11px;
-      border: 1px solid #45456c;
-      border-radius: 8px;
-      background: #101020;
-      color: #fff;
-    }
-    textarea { min-height: 140px; resize: vertical; }
-    input[type="file"] {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid #45456c;
-      border-radius: 8px;
-      background: #101020;
-      color: #fff;
-    }
-    input[type="range"] { width: 100%; }
-    .checks {
-      display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0 16px;
-    }
-    .checks label { display:inline-flex; align-items:center; gap:5px; padding:6px 9px; border:1px solid #45456c; border-radius:18px; background:#191932; font-size:13px; }
+    h2 { color: #c6adff; font-size: 20px; }
+    h3 { color: #d8caff; margin-top: 18px; font-size: 16px; }
+    label { display: block; margin: 9px 0 5px; font-size: 13px; }
+    select, textarea, input:not([type="checkbox"]):not([type="range"]):not([type="file"]) { width: 100%; padding: 9px; border: 1px solid #45456c; border-radius: 8px; background: #101020; color: #fff; font-size: 13px; }
+    textarea { min-height: 118px; resize: vertical; }
+    .music-settings-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap: 8px 10px; }
+    .music-field { min-width:0; padding:8px; border:1px solid #34345b; border-radius:10px; background:#15152b; }
+    .mode-choice { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:9px 0 12px; }
+    .mode-choice button { padding:10px; border:1px solid #5b4b86; border-radius:10px; background:#222242; color:#fff; cursor:pointer; font-weight:700; }
+    .mode-choice button.active { background:#6845c7; border-color:#b69aff; }
+    .checks { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 9px 9px; }
+    .checks label { display:inline-flex; align-items:center; gap:5px; padding:5px 8px; border:1px solid #45456c; border-radius:18px; background:#191932; font-size:12px; margin:0; }
     .checks input { width:auto; margin:0; }
-    .checks label { margin: 0; }
-    .primary, .action {
-      padding: 12px 14px;
-      margin: 12px 8px 0 0;
-      border: 0;
-      border-radius: 9px;
-      background: #7954d8;
-      color: #fff;
-      font-size: 15px;
-      cursor: pointer;
-    }
+    .primary, .action, .secondary { padding: 10px 12px; margin: 12px 8px 0 0; border: 0; border-radius: 9px; background: #7954d8; color: #fff; font-size: 13px; cursor: pointer; }
     .primary { width: 100%; margin-top: 20px; }
-    .action:hover, .primary:hover { background: #6845c7; }
-    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #b69aff; outline-offset: 2px; }
-    button:disabled { opacity: .6; cursor: wait; }
     .panel { display: none; }
     .panel.active { display: block; }
-    .preview {
-      background: #29294c;
-      padding: 14px;
-      border-radius: 10px;
-      margin-top: 12px;
-      color: #d7d2ed;
-      overflow-wrap: anywhere;
-    }
-    .note { color: #c5c5d8; line-height: 1.5; }
-    audio { width: 100%; margin-top: 12px; }
-    .status { color: #c6adff; min-height: 22px; overflow-wrap: anywhere; }
-    .tool-card {
-      margin-top: 18px;
-      padding: 14px;
-      border: 1px solid #45456c;
-      border-radius: 10px;
-      background: #14142a;
-    }
-    @media (max-width: 950px) {
-      .layout { grid-template-columns: 1fr; }
-      nav { position:static; max-height:none; overflow:visible; display:block; }
-      .layout > aside { grid-column:auto; }
-    }
-    @media (max-width: 620px) { .music-settings-grid { grid-template-columns:1fr; } .mode-choice { grid-template-columns:1fr 1fr; } }
-    @media (max-width: 480px) {
-      .layout { padding: 10px; gap: 10px; }
-      nav, main, aside { padding: 13px; }
-      .checks { display: grid; grid-template-columns: 1fr 1fr; }
-    }
-
-    /* Daha kompakt ve rahat okunur arayüz */
-    body { font-size: 14px; }
-    header { padding: 16px; }
-    .hero { padding: 14px 18px; }
-    .layout { gap: 12px; padding: 14px; }
-    nav, main, aside { padding: 14px; }
-    h2 { font-size: 20px; }
-    h3 { font-size: 16px; margin-top: 18px; }
-    label { margin: 9px 0 5px; font-size: 13px; }
-    select, textarea, input:not([type="checkbox"]):not([type="range"]):not([type="file"]) { padding: 9px; font-size: 13px; }
-    textarea { min-height: 118px; }
-    .music-field { padding: 8px; }
-    .music-settings-grid { gap: 8px 10px; }
-    .mode-choice { margin: 9px 0 12px; gap: 8px; }
-    .mode-choice button { padding: 10px; font-size: 13px; }
-    nav button { padding: 10px; font-size: 13px; }
-    .primary, .action { padding: 10px 12px; font-size: 13px; }
+    .preview { background: #29294c; padding: 14px; border-radius: 10px; margin-top: 12px; color: #d7d2ed; }
+    .note, .field-hint { color: #c5c5d8; font-size: 12px; line-height: 1.45; }
+    .status { color: #c6adff; min-height: 22px; }
+    .tool-card { margin-top: 18px; padding: 14px; border: 1px solid #45456c; border-radius: 10px; background: #14142a; }
+    .work-item { padding:10px; border:1px solid #45456c; border-radius:9px; margin:8px 0; background:#20203d; }
     .instrument-picker { margin: 10px 0 14px; border: 1px solid #45456c; border-radius: 9px; background: #15152b; }
-    .instrument-picker summary { cursor: pointer; list-style: none; padding: 9px 11px; color: #d8caff; font-size: 13px; display:flex; align-items:center; gap:8px; }
-    .instrument-picker summary::-webkit-details-marker { display:none; }
-    .instrument-picker summary::after { content: "▾"; margin-left:auto; color:#b69aff; }
-    .instrument-picker[open] summary::after { content: "▴"; }
-    .instrument-picker .checks { padding: 0 9px 9px; margin: 0; gap: 6px; }
-    .instrument-picker .checks label { display:inline-flex; align-items:center; gap:5px; margin:0; padding:5px 8px; font-size:12px; }
-    .instrument-picker .checks input { width:auto; margin:0; }
+    .instrument-picker summary { cursor: pointer; padding: 9px 11px; color: #d8caff; font-size: 13px; }
+    @media (max-width: 950px) { .layout { grid-template-columns: 1fr; } nav { position:static; max-height:none; } }
   </style>
 </head>
 <body>
   <section class="hero">
     <div class="hero-top">
-      <div class="top-logo" aria-label="AL MUSIC logosu">
+      <div class="top-logo">
         <span class="top-logo-mark">♫</span>
         <span><strong>AL MUSIC</strong><small>HAYALLERDEN MELODİLERE</small></span>
       </div>
       <div class="hero-heading">
         <h2>Hayallerden Melodilere ✨</h2>
-        <p>Kendi müzik stüdyon. İhtiyacın olan bütün araçlar soldaki Stüdyom menüsünde.</p>
+        <p>Kendi müzik stüdyon. 17 dil seçeneği ve enstrüman profilleriyle güncellendi.</p>
       </div>
     </div>
   </section>
-
   <div class="layout">
     <nav aria-label="Stüdyom">
       <h2>♫ Stüdyom</h2>
-      <details open>
-        <summary>Bütün özellikler</summary>
-        <div class="nav-links">
-          <button class="active" type="button" data-page="music">🎼 Müzik oluştur</button>
-          <button type="button" data-page="musicAssistant">✨ Müzik asistanı</button>
-          <button type="button" data-page="lyricsAssistant">✍️ Şarkı sözü asistanı</button>
-          <button type="button" data-page="lyricsMaker">🪄 Şarkı sözü oluşturucu</button>
-          <button type="button" data-page="voice">🎤 Sesimi ekle</button>
-          <button type="button" data-page="edit">🎚️ Ses düzenle</button>
-          <button type="button" data-page="video">🎬 Klip hazırla</button>
-          <button type="button" data-page="artist">🎭 Sanatçımı oluştur</button>
-          <button type="button" data-page="album">💿 Albüm kapağı</button>
-          <button type="button" data-page="canvas">🎨 Yaratıcı tuval</button>
-          <button type="button" data-page="projects">📁 Kitaplığım</button>
-          <button type="button" data-page="pricing">💎 Fiyatlandırma</button>
-          <button type="button" data-page="credits">🎟️ Ücretsiz krediler</button>
-          <button type="button" data-page="upgrade">🚀 Yükseltme seçenekleri</button>
-          <button type="button" data-page="settings">⚙️ Ayarlar</button>
-          <button type="button" data-page="connect">🔌 AI bağlantıları</button>
-          <button type="button" data-page="check">✨ Sistem kontrolü</button>
-        </div>
-      </details>
+      <button class="active" type="button" data-page="music">🎼 Müzik oluştur</button>
+      <button type="button" data-page="video">🎬 Klip hazırla</button>
+      <button type="button" data-page="connect">🔌 AI bağlantıları</button>
     </nav>
-
     <main>
-      <section id="musicAssistant" class="panel"><h2>✨ Müzik asistanı</h2><p class="note">Müzik fikrini, istediğin duygu ve tarzı tarif ederek üretim için düzenli bir açıklamaya dönüştürmene yardımcı olacak alan.</p><label for="assistantIdea">Müzik fikrin</label><textarea id="assistantIdea" placeholder="Nasıl bir şarkı hayal ediyorsun? Örn. içli Anadolu arabeski, güçlü nakarat, tok erkek vokal..."></textarea><button class="action" type="button" data-open-page="music">Bu fikirle müzik oluştur</button></section>
-      <section id="lyricsAssistant" class="panel"><h2>✍️ AI şarkı sözü asistanı</h2><p class="note">Kendi yazdığın sözleri geliştirmek veya kıta/nakarat yapısını düzenlemek için çalışma alanı. Şimdilik yerel taslak alanıdır.</p><label for="lyricsAssistInput">Şarkı fikri veya mevcut sözlerin</label><textarea id="lyricsAssistInput" placeholder="Konuyu, hikâyeyi veya yazdığın sözleri buraya ekle..."></textarea><button class="action" type="button" data-open-page="lyricsMaker">Şarkı sözü oluşturucuya geç</button></section>
-      <section id="lyricsMaker" class="panel"><h2>🪄 AI şarkı sözü oluşturucu</h2><p class="note">Şarkı sözlerini bölüm bölüm hazırlayabileceğin taslak alanı.</p><label for="lyricsTheme">Şarkının konusu</label><input id="lyricsTheme" placeholder="Örn. geç kalınmış bir aşk, anne özlemi..."><label for="lyricsStructure">Şarkı sözleri taslağı</label><textarea id="lyricsStructure" placeholder="1. Kıta...
-Nakarat...
-2. Kıta..."></textarea><button class="action" type="button" data-open-page="music">Sözleri müzik stüdyosuna taşı</button></section>
-      <section id="album" class="panel"><h2>💿 Albüm kapağı</h2><p class="note">Albüm kapağı fikrini ve görsel talimatını hazırlayacağın alan. Görsel üretimi için daha sonra görsel motoru bağlanacak.</p><label for="albumTitle">Albüm / single adı</label><input id="albumTitle" placeholder="Albümünün adı..."><label for="albumPrompt">Kapak görseli açıklaması</label><textarea id="albumPrompt" placeholder="Renkler, atmosfer, karakter, sahne ve yazı yerleşimi..."></textarea></section>
-      <section id="tools" class="panel"><h2>🧰 Araçlar</h2><p class="note">Ses yükleme, ses kesme ve klip araçlarına buradan ulaşabilirsin.</p><button class="action" type="button" data-open-page="voice">Sesimi ekle</button><button class="action" type="button" data-open-page="edit">Ses düzenle / kes</button><button class="action" type="button" data-open-page="video">Müzik videosu</button></section>
-      <section id="canvas" class="panel"><h2>🎨 Tuval</h2><p class="note">Şarkı ve klip fikirlerini serbestçe not alabileceğin çalışma alanı.</p><textarea id="creativeCanvas" placeholder="Fikirlerini, sahne notlarını ve taslaklarını buraya yaz..."></textarea></section>
-      <section id="pricing" class="panel"><h2>💎 Fiyatlandırma</h2><p class="note">Fiyatlar ve kredi miktarları gerçek üretim servislerinin maliyetleri belirlendikten sonra açıkça gösterilecek. Şu an herhangi bir ücret veya abonelik etkin değil.</p><div class="nav-callout">Önceliğimiz: ücretsiz kullanım hakkını net göstermek, işlem öncesi kredi tüketimini açıklamak ve indirme için sürpriz ücret çıkarmamak.</div></section>
-      <section id="upgrade" class="panel"><h2>🚀 Yükselt</h2><p class="note">Yükseltme seçenekleri henüz etkin değil. Gerçek paketler ve ücretler belirlenmeden ödeme alınmayacak.</p></section>
-      <section id="credits" class="panel">
-        <h2>🎟️ Aylık ücretsiz kredilerin</h2>
-        <p class="note">Şarkım AL’da herkesin her ay ücretsiz müzik oluşturabilmesini istiyoruz. Başlangıç paketi taslağımız:</p>
-        <div class="tool-card" style="border-color:#8065c5;background:linear-gradient(135deg,#292044,#191932);">
-          <span class="pill">Ücretsiz başlangıç paketi</span>
-          <h3 style="font-size:34px;margin:12px 0 4px;color:#d8caff;">5 kredi <span style="font-size:15px;font-weight:400;color:#c5c5d8;">/ ay</span></h3>
-          <p class="note" style="margin-top:4px;">Ayda en fazla 2 şarkı oluşturma hedefi</p>
-          <div class="status-card">
-            <strong>🎼 Müzik oluşturma</strong>
-            <p class="note">5 krediyle 2 şarkıya kadar üretim hakkı (üretim motorunun gerçek maliyetine göre kesinleştirilecek).</p>
-          </div>
-          <div class="status-card">
-            <strong>⬇️ Şarkılarını indirme</strong>
-            <p class="note">Oluşturduğun şarkıları indirmek ücretsiz olacak; indirme için ayrıca kredi kesilmeyecek.</p>
-          </div>
-          <div class="status-card">
-            <strong>🔄 Kredi yenilenmesi</strong>
-            <p class="note">Ücretsiz krediler her ay yenilenecek. Kullanılmayan kredilerin devredilip devredilmeyeceği daha sonra açıklanacak.</p>
-          </div>
-        </div>
-        <div class="nav-callout">ℹ️ Şeffaflık notu: Bu paket şu an tasarımda gösterilen hedefimizdir. Gerçek kredi bakiyesi, aylık yenileme ve şarkı üretimi sunucu/AI motoru bağlantısı tamamlandığında çalışacaktır. Kullanıcıdan işlem öncesinde kaç kredi harcanacağı açıkça gösterilecek.</div>
-      </section>
       <section id="music" class="panel active">
         <h2>🎼 Yeni şarkını oluştur</h2>
-
-        <div class="mode-choice" role="group" aria-label="Müzik oluşturma modu">
-          <button type="button" id="basicModeBtn" class="active" aria-pressed="true">🎹 Basit</button>
-          <button type="button" id="specialModeBtn" aria-pressed="false">✨ Özel</button>
+        <div class="mode-choice">
+          <button type="button" id="basicModeBtn" class="active">🎹 Basit</button>
+          <button type="button" id="specialModeBtn">✨ Özel</button>
         </div>
-        <p id="modeDescription" class="mode-description">Basit mod: Yalnızca sözsüz, enstrümantal müzik oluşturma taslağı.</p>
+        <p id="modeDescription" class="field-hint">Basit mod: Enstrümantal müzik.</p>
         <input type="hidden" id="musicMode" value="basic">
-
         <div id="specialFields" style="display:none" class="music-settings-grid">
-          <div class="music-field"><label for="lyrics">Şarkı sözlerin</label><textarea id="lyrics" placeholder="Şarkı sözlerini buraya yaz..."></textarea></div>
-          <div class="music-field"><label for="prompt">Tarz açıklaması / Prompt (10.000 karaktere kadar)</label><textarea id="prompt" maxlength="10000" placeholder="Hayalindeki müziği anlat veya hazır promptunu buraya yapıştır..."></textarea><p class="field-hint"><span id="promptCount">0</span> / 10.000 karakter</p></div>
+          <div class="music-field"><label for="lyrics">Şarkı sözlerin</label><textarea id="lyrics"></textarea></div>
+          <div class="music-field"><label for="prompt">Tarz açıklaması</label><textarea id="prompt" maxlength="10000"></textarea></div>
         </div>
         <div class="music-settings-grid">
           <div class="music-field special-only" style="display:none"><label for="language">Şarkının dili</label><select id="language">
-              <option>Türkçe</option>
-              <option>Kurmancî</option>
-              <option>Soranî</option>
-              <option>Zazakî</option>
-              <option>Korece</option>
-              <option>İngilizce</option>
-              <option>Arapça</option>
-              <option>Almanca</option>
-              <option>Fransızca</option>
-              <option>İspanyolca</option>
-              <option>İtalyanca</option>
-              <option>Rusça</option>
-              <option>Japonca</option>
-              <option>Çince</option>
-              <option>Farsça</option>
-              <option>Diğer</option>
-            </select></div>
-          <div class="music-field special-only" style="display:none"><label for="vocal">Vokal seçimi</label><select id="vocal"><option>Kadın vokal</option><option>Erkek vokal</option><option>Kadın ve erkek düet</option><option>Çocuk sesi</option><option>Kız çocuk sesi</option><option>Erkek çocuk sesi</option><option>Koro</option><option>Çok sesli koro</option></select></div>
-          <div class="music-field"><label for="style">Müzik tarzı</label><select id="style">
-            <optgroup label="Türk ve Anadolu müzikleri"><option>Türkçe Pop</option><option>Türk Sanat Müziği</option><option>Türk Halk Müziği</option><option>Anadolu Türküleri</option><option>Arabesk</option><option>Fantazi Arabesk</option><option>Özgün Müzik</option><option>Türkü Rock</option><option>Oyun Havası</option><option>Halay</option><option>Uzun Hava</option><option>Bozlak</option><option>Karadeniz Müziği</option><option>Mezdeke / Oryantal</option></optgroup>
-            <optgroup label="Dünya müzikleri"><option>Kürtçe Müzik</option><option>Zazaca Müzik</option><option>Arap Müziği</option><option>Korece Pop (K-Pop)</option><option>J-Pop</option><option>Latin</option><option>Flamenko</option><option>Hint Müziği</option><option>İrlanda Folk</option><option>Balkan Müziği</option><option>Yunan Müziği</option><option>Afrika Ritmi</option></optgroup>
-            <optgroup label="Modern tarzlar"><option>Rock</option><option>Pop Rock</option><option>Alternatif Rock</option><option>Hard Rock</option><option>Metal</option><option>Indie</option><option>R&B</option><option>Soul</option><option>Jazz</option><option>Blues</option><option>Funk</option><option>Hip-Hop</option><option>Rap</option><option>Trap</option><option>Elektronik</option><option>EDM / Dance</option><option>House</option><option>Techno</option><option>Disco</option><option>Reggae</option><option>Akustik</option><option>Lo-fi</option></optgroup>
-            <optgroup label="Film ve özel düzenlemeler"><option>Film Müziği</option><option>Sinematik</option><option>Epik / Destansı Orkestra</option><option>Oyun / Video Oyunu Müziği</option><option>Dizi Müziği</option><option>Tiyatro Müziği</option><option>Fragman Müziği</option><option>Orkestra</option><option>Senfonik</option><option>Koro Müziği</option><option>Gospel</option><option>Çocuk Şarkısı</option><option>Ninni</option><option>Slow Romantik</option><option>Balad</option><option>Enstrümantal</option><option>Deneysel / Ambient</option></optgroup>
+            <option>Türkçe</option><option>Kurmancî</option><option>Soranî</option><option>Zazakî</option>
+            <option>Korece</option><option>İngilizce</option><option>Arapça</option><option>Almanca</option>
+            <option>Fransızca</option><option>İspanyolca</option><option>İtalyanca</option><option>Rusça</option>
+            <option>Japonca</option><option>Çince</option><option>Farsça</option><option>Enstrümantal</option><option>Diğer</option>
           </select></div>
-          <div class="music-field"><label for="tempo">Tempo</label><select id="tempo"><option>Otomatik / Tarza uygun</option><option>Çok yavaş</option><option>Yavaş</option><option>Orta</option><option>Orta-hareketli</option><option>Hareketli</option><option>Çok hareketli</option></select></div>
-          <div class="music-field"><label for="mood">Duygu ve atmosfer</label><select id="mood"><option>Duyguya göre otomatik</option><option>Hüzünlü</option><option>Derin ve içli</option><option>Melankolik</option><option>Romantik</option><option>Aşk dolu</option><option>Özlemli</option><option>Umutlu</option><option>Neşeli</option><option>Coşkulu</option><option>Enerjik</option><option>Güçlü ve görkemli</option><option>Epik ve destansı</option><option>Sinematik ve duygusal</option><option>Gizemli</option><option>Gerilimli</option><option>Heyecanlı</option><option>Huzurlu</option><option>Mistik</option><option>Zafer duygusu</option><option>Dramatik</option><option>Eğlenceli</option><option>Nostaljik</option><option>Asi ve özgür</option><option>İlham verici</option></select></div>
-          <div class="music-field"><label for="songDuration">Şarkı hedef süresi</label><select id="songDuration"><option value="0" selected>Otomatik (Sözlere / tarza göre)</option><option value="60">1 dakika</option><option value="120">2 dakika</option><option value="180">3 dakika</option><option value="300">5 dakika</option></select></div>
+          <div class="music-field special-only" style="display:none"><label for="vocal">Vokal seçimi</label><select id="vocal">
+            <option>Kadın vokal</option><option>Erkek vokal</option><option>Kadın ve erkek düet</option><option>Koro</option>
+          </select></div>
+          <div class="music-field"><label for="style">Müzik tarzı</label><select id="style">
+            <option>Türkçe Pop</option><option>Türk Halk Müziği</option><option>Arabesk</option><option>K-Pop</option><option>Akustik</option><option>Lo-fi</option><option>Sinematik</option>
+          </select></div>
+          <div class="music-field"><label for="tempo">Tempo</label><select id="tempo">
+            <option>Otomatik / Tarza uygun</option><option>Çok yavaş</option><option>Yavaş</option><option>Orta</option><option>Orta-hareketli</option><option>Hareketli</option><option>Çok hareketli</option>
+          </select></div>
+          <div class="music-field"><label for="mood">Duygu ve atmosfer</label><select id="mood">
+            <option>Duyguya göre otomatik</option><option>Hüzünlü</option><option>Romantik</option><option>Umutlu</option><option>Mistik</option><option>Enerjik</option>
+          </select></div>
+          <div class="music-field"><label for="songDuration">Şarkı hedef süresi</label><select id="songDuration">
+            <option value="0" selected>Otomatik</option><option value="60">1 dakika</option><option value="120">2 dakika</option><option value="180">3 dakika</option><option value="300">5 dakika</option>
+          </select></div>
         </div>
-
-        <details class="instrument-picker">
-          <summary>🎸 enstrüman seç <span class="field-hint">(birden fazla seçebilirsin)</span></summary>
+        <details class="instrument-picker" open>
+          <summary>🎸 Enstrüman seç</summary>
           <div class="checks" id="instrumentChoices">
-            <label><input type="checkbox" value="Bağlama">bağlama</label><label><input type="checkbox" value="Divan sazı">divan sazı</label><label><input type="checkbox" value="Keman">keman</label><label><input type="checkbox" value="Çello">çello</label><label><input type="checkbox" value="Piyano">piyano</label><label><input type="checkbox" value="Akustik gitar">akustik gitar</label><label><input type="checkbox" value="Elektrik gitar">elektro gitar</label><label><input type="checkbox" value="Bas gitar">bas gitar</label><label><input type="checkbox" value="Ney">ney</label><label><input type="checkbox" value="Mey">mey</label><label><input type="checkbox" value="Balaban">balaban</label><label><input type="checkbox" value="Kaval">kaval</label><label><input type="checkbox" value="Kanun">kanun</label><label><input type="checkbox" value="Ud">ud</label><label><input type="checkbox" value="Zurna">zurna</label><label><input type="checkbox" value="Davul">davul</label><label><input type="checkbox" value="Darbuka">darbuka</label><label><input type="checkbox" value="Bendir">bendir</label><label><input type="checkbox" value="Def">def</label><label><input type="checkbox" value="Bateri">bateri</label><label><input type="checkbox" value="Kabak kemane">kabak kemane</label><label><input type="checkbox" value="Klarnet">klarnet</label><label><input type="checkbox" value="Flüt">flüt</label><label><input type="checkbox" value="Saksafon">saksafon</label><label><input type="checkbox" value="Obua">obua</label><label><input type="checkbox" value="Arp">arp</label><label><input type="checkbox" value="Synthesizer">synthesizer</label><label><input type="checkbox" value="Yaylı orkestra">yaylı orkestra</label><label><input type="checkbox" value="Büyük orkestra">büyük orkestra</label><label><input type="checkbox" value="Koro vokalleri">koro vokalleri</label><label><input type="checkbox" value="Kemençe">kemençe</label><label><input type="checkbox" value="Tulum">tulum</label><label><input type="checkbox" value="Santur">santur</label><label><input type="checkbox" value="Akordeon">akordeon</label><label><input type="checkbox" value="Org">org</label><label><input type="checkbox" value="Kontrbas">kontrbas</label><label><input type="checkbox" value="Viyola">viyola</label><label><input type="checkbox" value="Trompet">trompet</label><label><input type="checkbox" value="Trombon">trombon</label><label><input type="checkbox" value="Korno">korno</label><label><input type="checkbox" value="Fagot">fagot</label><label><input type="checkbox" value="Pikolo">pikolo</label><label><input type="checkbox" value="Harmonika">harmonika</label><label><input type="checkbox" value="Tabla">tabla</label><label><input type="checkbox" value="Cajon">cajon</label><label><input type="checkbox" value="Bongo">bongo</label><label><input type="checkbox" value="Konga">konga</label><label><input type="checkbox" value="Marimba">marimba</label><label><input type="checkbox" value="Vibrafon">vibrafon</label><label><input type="checkbox" value="Sitar">sitar</label><label><input type="checkbox" value="Shamisen">shamisen</label><label><input type="checkbox" value="Gayageum">gayageum</label><label><input type="checkbox" value="Erhu">erhu</label><label><input type="checkbox" value="Zilli maşa">zilli maşa</label><label><input type="checkbox" value="Tef">tef</label><label><input type="checkbox" value="Elektronik davul">elektronik davul</label><label><input type="checkbox" value="Bas synthesizer">bas synthesizer</label><label><input type="checkbox" value="Elektrik piyano">elektrik piyano</label><label><input type="checkbox" value="Steel drum">steel drum</label>
+            <label><input type="checkbox" value="Bağlama">bağlama</label>
+            <label><input type="checkbox" value="Divan sazı">divan sazı</label>
+            <label><input type="checkbox" value="Ney">ney</label>
+            <label><input type="checkbox" value="Keman">keman</label>
+            <label><input type="checkbox" value="Çello">çello</label>
+            <label><input type="checkbox" value="Piyano">piyano</label>
+            <label><input type="checkbox" value="Elektrik piyano">elektrik piyano</label>
+            <label><input type="checkbox" value="Ud">ud</label>
+            <label><input type="checkbox" value="Kanun">kanun</label>
+            <label><input type="checkbox" value="Bateri">bateri</label>
+            <label><input type="checkbox" value="Synthesizer">synthesizer</label>
+            <label><input type="checkbox" value="Bas gitar">bas gitar</label>
+            <label><input type="checkbox" value="Akustik gitar">akustik gitar</label>
+            <label><input type="checkbox" value="Elektrik gitar">elektrik gitar</label>
           </div>
         </details>
-
         <label for="songTitle">Şarkının adı</label>
         <input id="songTitle" type="text" placeholder="Şarkına bir isim ver...">
-
         <button class="primary" id="createSong" type="button">🎵 Şarkımı oluştur</button>
-        <p id="saveMessage" class="status" aria-live="polite"></p>
+        <p id="saveMessage" class="status"></p>
         <audio id="generatedAudio" controls style="display:none;width:100%;margin-top:12px"></audio>
         <a id="downloadGeneratedAudio" href="#" download="sarkim-ai.mp3" style="display:none;margin-top:10px;color:#d8c8ff;font-weight:700">⬇️ MP3 olarak indir</a>
-        <p id="generationStatus" class="field-hint" aria-live="polite">Gerçek üretim sunucusu bağlandığında oluşturulan şarkı burada çalacak.</p>
-        <p class="note">Bilgi: Şarkı taslağın kaydedilir ve bağlı HeartMuLa sunucusuna gönderilir. Sunucu henüz kurulmadıysa taslağın korunur ve bağlantı durumu gösterilir.</p>
-        <div class="tool-card" id="specialPromptOutput" style="display:none">
-          <strong>Hazırlanan şarkı bilgileri</strong>
-          <p id="songSummary" class="note">Şarkı bilgilerin burada görünecek.</p>
-          <button class="action" id="copyPrompt" type="button">📋 Promptu kopyala</button>
-        </div>
+        <p id="generationStatus" class="field-hint"></p>
       </section>
-
-      <section id="voice" class="panel">
-        <h2>🎤 Kendi Ses Stüdyom</h2>
-        <p class="note">Kendi ses kaydını seç ve burada dinle. Ses dosyan bilgisayarında kalır.</p>
-        <label for="myVoice">🎙️ Ses kaydını yükle</label>
-        <input type="file" id="myVoice" accept="audio/*">
-        <p id="fileName" class="status">Henüz ses dosyası seçilmedi.</p>
-        <audio id="audioPreview" controls preload="metadata" style="display:none;"></audio>
-
-        <label for="volumeControl">🔊 Ses seviyesi</label>
-        <input id="volumeControl" type="range" min="0" max="1" step="0.01" value="1">
-
-        <label for="voiceType">Ses türü</label>
-        <select id="voiceType">
-          <option>Kendi Sesim</option>
-          <option>Kadın Vokal</option>
-          <option>Erkek Vokal</option>
-          <option>Düet</option>
-          <option>Koro</option>
-        </select>
-        <p id="voiceMessage" class="status" aria-live="polite"></p>
-      </section>
-
-      <section id="edit" class="panel">
-        <h2>🎚️ Ses düzenle</h2>
-        <p class="note">Yüklediğin sesin başlangıç ve bitiş noktalarını seçerek bir bölümünü dinleyebilir ve WAV olarak indirebilirsin.</p>
-        <div class="tool-card">
-          <h3>✂️ Ses Kesme Stüdyosu</h3>
-          <p class="note">Önce “Sesimi ekle” bölümünden bir ses dosyası yükle.</p>
-          <label for="startTime">Başlangıç (saniye)</label>
-          <input type="number" id="startTime" min="0" value="0" step="0.1">
-          <label for="endTime">Bitiş (saniye)</label>
-          <input type="number" id="endTime" min="0" value="0" step="0.1">
-          <button class="action" type="button" id="previewCut">🎧 Seçilen bölümü dinle</button>
-          <button class="action" type="button" id="cutAudio">✂️ Bölümü kes ve indir</button>
-          <p id="cutStatus" class="status" aria-live="polite"></p>
-        </div>
-      </section>
-
-      <section id="artist" class="panel">
-        <h2>🎭 Sanatçımı tasarla</h2>
-        <p class="note">Sanatçı karakterinin görsel referansını ekle ve görünüm notlarını kaydet. Otomatik yüz üretimi ve gerçek ağız-ses senkronu için daha sonra görüntü üretim servisi bağlantısı gerekir.</p>
-        <label for="artistName">Sanatçı adı</label>
-        <input id="artistName" type="text" placeholder="Sahne adını yaz...">
-        <label for="artistLook">Görünüm / sahne tarzı</label>
-        <textarea id="artistLook" placeholder="Örn. gerçekçi, doğal yüz, sahne kıyafeti, ışık ve arka plan..."></textarea>
-        <label for="artistImage">Sanatçı görseli ekle</label>
-        <input id="artistImage" type="file" accept="image/*">
-        <img id="artistImagePreview" class="media-preview" alt="Sanatçı görseli ön izlemesi">
-        <button class="action" type="button" id="saveArtist">💾 Sanatçı taslağını kaydet</button>
-        <p id="artistStatus" class="status" aria-live="polite"></p>
-      </section>
-
       <section id="video" class="panel">
         <h2>🎬 Klip hazırlama stüdyosu</h2>
-        <p class="note">Klip için kendi fotoğraf ve videolarını ekle, sahne sırasını yaz ve yerel ön izleme yap. Bu sürüm dosyaları bilgisayarında işler; otomatik yapay zekâ video üretimi ve dudak senkronu henüz bağlı değildir.</p>
         <div class="tool-card">
-          <h3>1. Klip medyalarını ekle</h3>
-          <label for="clipMedia">Fotoğraf veya video seç</label>
-          <input id="clipMedia" type="file" accept="image/*,video/*" multiple>
-          <p class="field-hint">Birden fazla görsel/video seçebilirsin. Tarayıcı içinde ön izlenir.</p>
-          <div id="clipGallery"></div>
-        </div>
-        <div class="tool-card">
-          <h3>2. Şarkı ve sahne planı</h3>
-          <label for="clipAudio">Klipte kullanılacak şarkı</label>
-          <input id="clipAudio" type="file" accept="audio/*">
-          <audio id="clipAudioPreview" controls style="display:none"></audio>
-          <label for="clipDuration">Klip hedef süresi</label>
-          <select id="clipDuration"><option value="20">20 saniye</option><option value="30">30 saniye</option><option value="60" selected>60 saniye (1 dakika)</option><option value="90">90 saniye</option><option value="120">120 saniye (2 dakika)</option></select>
-          <p class="field-hint">Varsayılan klip süresi 60 saniyedir. İstersen 20, 30, 90 veya 120 saniye seçebilirsin. Bu seçim klip planının hedef süresidir; gerçek AI video üretim süresi bağlanacak video motorunun sınırlarına bağlıdır.</p>
-          <label for="clipTitle">Klip başlığı</label>
-          <input id="clipTitle" type="text" placeholder="Klibinin adı...">
-          <label for="clipScenes">Sahne planı</label>
-          <textarea id="clipScenes" placeholder="1. Giriş: şehirde yalnız yürüyüş...&#10;2. Nakarat: duygusal yakın plan...&#10;3. Final: gün batımı..."></textarea>
-          <label for="clipFormat">Video formatı</label>
-          <select id="clipFormat"><option>Instagram Reels / TikTok (9:16)</option><option>YouTube (16:9)</option><option>Kare (1:1)</option></select>
-          <button class="action" type="button" id="saveClipPlan">💾 Klip planını kaydet</button>
-          <button class="action" type="button" id="previewClip">▶️ Klip materyallerini ön izle</button>
-          <button class="primary" type="button" id="renderClipMp4" style="margin-top:12px;">🎬 MP4 Klip Oluştur ve İndir</button>
-          <video id="renderedVideo" controls style="display:none;width:100%;max-height:360px;margin-top:12px;border-radius:10px;background:#080812;"></video>
-          <a id="downloadRenderedVideo" href="#" download="al-music-klip.mp4" style="display:none;margin-top:10px;color:#d8c8ff;font-weight:700;">⬇️ MP4 olarak indir</a>
-          <p id="clipStatus" class="status" aria-live="polite"></p>
-          <div id="clipPreviewArea"></div>
-        </div>
-        <div class="tool-card">
-          <h3>3. Senkronizasyon notları</h3>
-          <label for="syncNotes">Ağız-ses / sahne senkronu talimatı</label>
-          <textarea id="syncNotes" placeholder="Örn. şarkı söylerken dudak hareketleri vokalle eşleşsin; nakaratta kamera yakınlaşsın..."></textarea>
-          <p class="field-hint">Gerçek otomatik dudak senkronu, render ve MP4 dışa aktarma için video işleme motoru entegrasyonu gerekir. Bu alan talimatlarını şimdilik taslak olarak saklar.</p>
+          <label for="clipMedia">Fotoğraf veya video seç</label><input id="clipMedia" type="file" accept="image/*,video/*" multiple>
+          <label for="clipAudio">Klipte kullanılacak şarkı</label><input id="clipAudio" type="file" accept="audio/*">
+          <label for="clipDuration">Süre</label><select id="clipDuration"><option value="30">30 sn</option><option value="60" selected>60 sn</option><option value="120">120 sn</option></select>
+          <label for="clipTitle">Başlık</label><input id="clipTitle" type="text">
+          <label for="clipFormat">Format</label><select id="clipFormat"><option>Instagram Reels / TikTok (9:16)</option><option>YouTube (16:9)</option><option>Kare (1:1)</option></select>
+          <button class="primary" id="renderClipMp4" type="button">🎬 MP4 Klip Oluştur</button>
+          <video id="renderedVideo" controls style="display:none;width:100%;max-height:360px;margin-top:12px"></video>
+          <a id="downloadRenderedVideo" href="#" download="al-music-klip.mp4" style="display:none;margin-top:10px;color:#d8c8ff;font-weight:700">⬇️ MP4 indir</a>
+          <p id="clipStatus" class="status"></p>
         </div>
       </section>
-
       <section id="connect" class="panel">
-        <h2>🔌 Yapay zekâ bağlantıları</h2>
-        <p class="note">Gerçek şarkı ve video üretimi için güvenilir bir üretim servisi ile sunucu bağlantısı gerekir. Gizli API anahtarları bu HTML dosyasına yazılmaz; sunucuda saklanır.</p>
+        <h2>🔌 AI bağlantıları</h2>
         <div class="tool-card">
-          <h3>🎵 Müzik üretim bağlantısı</h3>
-          <p class="field-hint">Sunucu tarafında <code>POST /api/music/generate</code> uç noktası hazırlanacak. Bu uç nokta şarkı sözlerini, tarzı, vokali ve enstrümanları seçilen üretim sağlayıcısına güvenli biçimde iletip sonuç ses dosyasını döndürmelidir.</p>
-          <label for="apiBaseUrl">Sunucu adresi (API Base URL)</label>
-          <input id="apiBaseUrl" type="url" placeholder="Örn. http://localhost:8000 veya http://almusic.local:8000">
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button class="action" id="saveApiUrl" type="button">💾 Adresi kaydet</button>
-            <button class="secondary" id="testApiUrl" type="button" style="margin-top:12px;">🔌 Bağlantıyı test et</button>
-          </div>
-          <p class="field-hint">Aynı sunucudan açılıyorsa boş bırakabilirsin (varsayılan: <code>/api/music/generate</code>).</p>
-          <p id="musicApiStatus" class="status">Durum: Henüz sunucuya bağlanmadı.</p>
-          <p class="field-hint">AL MUSIC yerel adresi: <strong>http://almusic.local:8000</strong></p>
+          <label for="apiBaseUrl">Sunucu adresi</label><input id="apiBaseUrl" type="url" placeholder="http://localhost:8000">
+          <button class="action" id="saveApiUrl" type="button">💾 Kaydet</button>
+          <button class="secondary" id="testApiUrl" type="button">🔌 Test et</button>
+          <p id="musicApiStatus" class="status"></p>
         </div>
-        <div class="tool-card">
-          <h3>🎬 Klip / sanatçı üretim bağlantısı</h3>
-          <p class="field-hint">Sunucu tarafında <code>POST /api/video/generate</code> ve gerekirse <code>POST /api/artist/generate</code> uç noktaları hazırlanacak. Otomatik dudak senkronu ve MP4 dışa aktarma bu servis üzerinden çalışacak.</p>
-          <p id="videoApiStatus" class="status">Durum: Henüz sunucuya bağlanmadı.</p>
-        </div>
-        <div class="tool-card">
-          <h3>🛡️ Güvenlik ve maliyet</h3>
-          <ul class="note">
-            <li>API anahtarı tarayıcıya veya HTML dosyasına konulmayacak.</li>
-            <li>Üretim başlamadan önce tahmini kredi/maliyet kullanıcıya gösterilecek.</li>
-            <li>İndirme temel kullanımın parçası olacak; sonradan indirme ücreti sürprizi olmayacak.</li>
-            <li>Ücretsiz kullanım miktarı ve servis maliyeti netleşmeden otomatik ücretli işlem başlatılmayacak.</li>
-          </ul>
-        </div>
-      </section>
-
-      <section id="check" class="panel">
-        <h2>✨ Akıllı kontrol ve tamamlama</h2>
-        <p class="note">Sayfanın mevcut özelliklerini kontrol eder, çalışan yerel araçları ve henüz dış servis gerektiren bölümleri ayırır.</p>
-        <button class="primary" id="runCheck" type="button">🔎 Sistemi tara ve raporla</button>
-        <div id="checkReport" class="status-card" aria-live="polite">Kontrol henüz çalıştırılmadı.</div>
-        <p class="field-hint">Bu kontrol kodun ve tarayıcı özelliklerinin durumunu inceler. Tek başına eksik bir yapay zekâ motorunu veya sunucu hizmetini kuramaz.</p>
-      </section>
-
-      <section id="projects" class="panel">
-        <h2>📁 Projelerim</h2>
-        <p class="note">Kaydettiğin şarkı taslaklarını burada listeleyeceğiz.</p>
-        <p id="projectInfo" class="status"></p>
-      </section>
-
-      <section id="settings" class="panel">
-        <h2>⚙️ Ayarlar</h2>
-        <p class="note">Dil, güvenlik ve gizlilik ayarları bu bölümde olacak.</p>
-        <p class="note">Şu an bu sayfa yalnızca tarayıcında çalışır; yüklediğin ses dosyası bir sunucuya gönderilmez.</p>
       </section>
     </main>
-
     <aside>
       <h2>Ön izleme</h2>
-      <div class="preview">
-        🎤 Sanatçın
-        <p>Sanatçı tasarımını burada göreceğiz.</p>
-      </div>
-      <div class="preview">
-        🎵 Şarkın
-        <p id="previewTitle">Şarkı adı henüz girilmedi.</p>
-        <p id="previewStyle">Müzik tarzı: —</p>
-      </div>
-      <div class="preview">
-        <strong>🗂️ Çalışma alanım</strong>
-        <p class="field-hint">Kaydedilen taslakların</p>
-        <div id="workArea"><p class="field-hint">Henüz kayıt yok.</p></div>
-      </div>
+      <div class="preview">🎵 Şarkın<p id="previewTitle">—</p><p id="previewStyle">—</p></div>
+      <div class="preview"><strong>🗂️ Çalışma alanım</strong><div id="workArea"></div></div>
     </aside>
   </div>
-
   <script>
     "use strict";
-
-    // Kısayol düğmeleri ve sol menü aynı sayfa geçişini kullanır
-    // Sol menüdeki sayfalar arasında geçiş
+    let lastGeneratedAudioUrl = "";
     const menuButtons = document.querySelectorAll("nav button[data-page]");
     const panels = document.querySelectorAll(".panel");
-    function openStudioPage(pageId) {
-      panels.forEach((panel) => panel.classList.toggle("active", panel.id === pageId));
-      menuButtons.forEach((item) => item.classList.toggle("active", item.dataset.page === pageId));
-      const targetButton = document.querySelector('nav button[data-page="' + pageId + '"]');
-      if (targetButton) {
-        const group = targetButton.closest("details");
-        if (group) group.open = true;
-      }
-      const target = document.getElementById(pageId);
-      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-    document.querySelectorAll("[data-open-page]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const targetPage = button.dataset.openPage;
-        const fromSection = button.closest("section");
-        if (fromSection && fromSection.id === "musicAssistant" && targetPage === "music") {
-          const idea = document.getElementById("assistantIdea").value.trim();
-          if (idea) {
-            setMusicMode("special");
-            const promptEl = document.getElementById("prompt");
-            promptEl.value = promptEl.value.trim() ? promptEl.value.trim() + "\n" + idea : idea;
-            promptCount.textContent = promptEl.value.length.toLocaleString("tr-TR");
-          }
-        } else if (fromSection && fromSection.id === "lyricsAssistant" && targetPage === "lyricsMaker") {
-          const assistText = document.getElementById("lyricsAssistInput").value.trim();
-          const structureEl = document.getElementById("lyricsStructure");
-          if (assistText && !structureEl.value.trim()) structureEl.value = assistText;
-        } else if (fromSection && fromSection.id === "lyricsMaker" && targetPage === "music") {
-          const lyricsText = document.getElementById("lyricsStructure").value.trim();
-          if (lyricsText) {
-            setMusicMode("special");
-            document.getElementById("lyrics").value = lyricsText;
-          }
-        }
-        openStudioPage(targetPage);
-      });
-    });
-    menuButtons.forEach((button) => button.addEventListener("click", () => openStudioPage(button.dataset.page)));
-
-    // Prompt karakter sayacı
-    const promptInput = document.getElementById("prompt");
-    const promptCount = document.getElementById("promptCount");
-    promptInput.addEventListener("input", () => { promptCount.textContent = promptInput.value.length.toLocaleString("tr-TR"); });
-
-    // Şarkı bilgilerini hazırla ve tarayıcıda taslak olarak sakla
-    const createButton = document.getElementById("createSong");
-    let preparedPrompt = "";
+    menuButtons.forEach((b) => b.addEventListener("click", () => {
+      panels.forEach((p) => p.classList.toggle("active", p.id === b.dataset.page));
+      menuButtons.forEach((x) => x.classList.toggle("active", x === b));
+    }));
     const musicMode = document.getElementById("musicMode");
-    const basicModeBtn = document.getElementById("basicModeBtn");
-    const specialModeBtn = document.getElementById("specialModeBtn");
-    function setMusicMode(mode) {
-      const special = mode === "special";
-      musicMode.value = mode;
-      document.getElementById("specialFields").style.display = special ? "grid" : "none";
-      if (special || preparedPrompt) {
-        document.getElementById("specialPromptOutput").style.display = "block";
-      } else {
-        document.getElementById("specialPromptOutput").style.display = "none";
-      }
-      document.querySelectorAll(".special-only").forEach((field) => { field.style.display = special ? "block" : "none"; });
-      basicModeBtn.classList.toggle("active", !special);
-      specialModeBtn.classList.toggle("active", special);
-      basicModeBtn.setAttribute("aria-pressed", String(!special));
-      specialModeBtn.setAttribute("aria-pressed", String(special));
-      document.getElementById("modeDescription").textContent = special
-        ? "Özel mod: Şarkı sözlerini yaz, kendi tarz açıklamanı ekle ve ayrıntıları belirle."
-        : "Basit mod: Prompt yazmadan; tarz, tempo, duygu ve enstrümanlarını seçerek sözsüz müzik hazırla.";
+    const basicBtn = document.getElementById("basicModeBtn"), specialBtn = document.getElementById("specialModeBtn");
+    function setMode(m) {
+      const sp = m === "special"; musicMode.value = m;
+      document.getElementById("specialFields").style.display = sp ? "grid" : "none";
+      document.querySelectorAll(".special-only").forEach((el) => el.style.display = sp ? "block" : "none");
+      basicBtn.classList.toggle("active", !sp); specialBtn.classList.toggle("active", sp);
     }
-    basicModeBtn.addEventListener("click", () => setMusicMode("basic"));
-    specialModeBtn.addEventListener("click", () => setMusicMode("special"));
-    setMusicMode("basic");
-
-    const DEFAULT_API_ENDPOINT = "/api/music/generate";
-    const apiBaseUrlInput = document.getElementById("apiBaseUrl");
-    function getApiBaseUrl() {
-      return (localStorage.getItem("alMusicApiBaseUrl") || "").trim().replace(/\/+$/, "");
-    }
-    function getMusicApiEndpoint() {
-      const savedBase = getApiBaseUrl();
-      if (savedBase) return savedBase + "/api/music/generate";
-      return DEFAULT_API_ENDPOINT;
-    }
-    function getVideoApiEndpoint() {
-      const savedBase = getApiBaseUrl();
-      return savedBase ? savedBase + "/api/video/generate" : "/api/video/generate";
-    }
-    let lastGeneratedAudioUrl = "";
-    function getApiHealthEndpoint() {
-      const savedBase = (localStorage.getItem("alMusicApiBaseUrl") || "").trim().replace(/\/+$/, "");
-      return savedBase ? savedBase + "/health" : "/health";
-    }
-    if (apiBaseUrlInput) {
-      apiBaseUrlInput.value = localStorage.getItem("alMusicApiBaseUrl") || "";
-    }
+    basicBtn.addEventListener("click", () => setMode("basic"));
+    specialBtn.addEventListener("click", () => setMode("special"));
+    function getApiBase() { return (localStorage.getItem("alMusicApiBaseUrl") || "").trim().replace(/\/+$/, ""); }
     document.getElementById("saveApiUrl").addEventListener("click", () => {
-      const val = apiBaseUrlInput.value.trim().replace(/\/+$/, "");
-      if (val && !/^https?:\/\//i.test(val)) {
-        document.getElementById("musicApiStatus").textContent = "Lütfen http:// veya https:// ile başlayan geçerli bir adres gir.";
-        return;
-      }
-      try {
-        if (val) localStorage.setItem("alMusicApiBaseUrl", val);
-        else localStorage.removeItem("alMusicApiBaseUrl");
-        document.getElementById("musicApiStatus").textContent = val
-          ? "Kaydedildi. Kullanılacak uç nokta: " + getMusicApiEndpoint()
-          : "Varsayılan uç nokta kullanılacak: " + DEFAULT_API_ENDPOINT;
-      } catch (_) {
-        document.getElementById("musicApiStatus").textContent = "Sunucu adresi tarayıcıya kaydedilemedi.";
-      }
+      const v = document.getElementById("apiBaseUrl").value.trim().replace(/\/+$/, "");
+      if (v) localStorage.setItem("alMusicApiBaseUrl", v); else localStorage.removeItem("alMusicApiBaseUrl");
+      document.getElementById("musicApiStatus").textContent = "Kaydedildi.";
     });
     document.getElementById("testApiUrl").addEventListener("click", async () => {
-      const statusEl = document.getElementById("musicApiStatus");
-      statusEl.textContent = "Sunucu bağlantısı kontrol ediliyor…";
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 5000);
-      try {
-        const res = await fetch(getApiHealthEndpoint(), { method: "GET", signal: controller.signal });
-        if (res.ok) {
-          statusEl.textContent = "Durum: Sunucu çalışıyor ve erişilebilir. ✓";
-        } else {
-          statusEl.textContent = "Durum: Sunucu yanıt verdi ama /health durumu: " + res.status;
-        }
-      } catch (err) {
-        statusEl.textContent = window.location.protocol === "file:"
-          ? "Durum: Dosya doğrudan açılmış (file://). Müzik üretimi için yerel sunucuyu başlatıp adresi kaydetmen gerekiyor."
-          : "Durum: Sunucuya ulaşılamadı (" + (err.name === "AbortError" ? "zaman aşımı" : err.message) + ").";
-      } finally {
-        clearTimeout(timeout);
-      }
+      try { const r = await fetch((getApiBase() || "") + "/health"); document.getElementById("musicApiStatus").textContent = r.ok ? "Sunucu aktif ✓" : "Durum: " + r.status; }
+      catch (e) { document.getElementById("musicApiStatus").textContent = "Bağlantı hatası: " + e.message; }
     });
-    createButton.addEventListener("click", async () => {
-      const lyrics = document.getElementById("lyrics").value.trim();
-      const extraPrompt = document.getElementById("prompt").value.trim();
+    document.getElementById("createSong").addEventListener("click", async () => {
+      const btn = document.getElementById("createSong");
       const language = document.getElementById("language").value;
-      const vocal = document.getElementById("vocal").value;
-      const style = document.getElementById("style").value;
-      const tempo = document.getElementById("tempo").value;
-      const mood = document.getElementById("mood").value;
-      const instrumental = document.getElementById("musicMode").value === "basic";
-      const title = document.getElementById("songTitle").value.trim();
-      const instruments = Array.from(
-        document.querySelectorAll(".checks input:checked")
-      ).map((item) => item.value);
-
-      const isInstrumental = instrumental;
-      if (!lyrics && !isInstrumental) {
-        alert("Özel modda lütfen önce şarkı sözlerini yaz.");
-        document.getElementById("lyrics").focus();
-        return;
-      }
-
-      if (isInstrumental) {
-        // Basit modda kullanıcı prompt yazmaz; talimat seçimlerinden otomatik hazırlanır.
-        preparedPrompt =
-          "Müzik adı: " + (title || "İsimsiz enstrümantal") + "\n" +
-          "Tür: Tamamen enstrümantal\n" +
-          "Müzik tarzı: " + style + "\n" +
-          "Tempo: " + tempo + "\n" +
-          "Duygu ve atmosfer: " + mood + "\n" +
-          "Enstrümanlar: " + (instruments.length ? instruments.join(", ") : "Tarza uygun enstrümanları otomatik seç") + "\n" +
-          "Talimat: İnsan sesi, vokal, konuşma ve koro kullanma. Seçilen tarza uygun, bütünlüklü bir enstrümantal müzik oluştur.";
-      } else {
-        preparedPrompt =
-          "Şarkı adı: " + (title || "İsimsiz şarkı") + "\n" +
-          "Şarkı dili: " + language + "\n" +
-          "Vokal: " + vocal + "\n" +
-          "Müzik tarzı: " + style + "\n" +
-          "Tempo: " + tempo + "\n" +
-          "Duygu: " + mood + "\n" +
-          "Enstrümanlar: " + (instruments.length ? instruments.join(", ") : "Belirtilmedi") + "\n" +
-          "Tarz açıklaması: " + (extraPrompt || "Belirtilmedi") + "\n\n" +
-          "Şarkı sözleri:\n" + lyrics;
-      }
-
-      document.getElementById("saveMessage").textContent =
-        "Şarkı taslağın hazırlandı ve bu tarayıcıya kaydedildi. 🎵";
-      document.getElementById("specialPromptOutput").style.display = "block";
-      document.getElementById("songSummary").textContent = isInstrumental
-        ? (title || "İsimsiz enstrümantal") + " · Enstrümantal · " + style + " · " + tempo + " · " + mood
-        : (title || "İsimsiz şarkı") + " · " + language + " · " + vocal + " · " + style + " · " + tempo + " · " + mood;
-
-      document.getElementById("previewTitle").textContent =
-        title || "İsimsiz şarkı";
-      document.getElementById("previewStyle").textContent = "Müzik tarzı: " + style;
-
-      try {
-        localStorage.setItem("sarkimAiDraft", JSON.stringify({
-          title, lyrics: instrumental ? "" : lyrics, extraPrompt: instrumental ? "" : extraPrompt, language: instrumental ? "" : language, vocal: instrumental ? "" : vocal, style, tempo, mood, instrumental, musicMode: instrumental ? "basic" : "special", instruments,
-          updatedAt: new Date().toLocaleString("tr-TR")
-        }));
-        renderWorkArea();
-      } catch (error) {
-        document.getElementById("saveMessage").textContent =
-          "Taslak hazırlandı ancak tarayıcıya kaydedilemedi.";
-      }
-
-      // Gerçek müzik üretimi: istek güvenli sunucuya gider; API anahtarı HTML'de tutulmaz.
-      const generationStatus = document.getElementById("generationStatus");
-      const generatedAudio = document.getElementById("generatedAudio");
-      generatedAudio.pause();
-      generatedAudio.removeAttribute("src");
-      generatedAudio.style.display = "none";
-      const generatedDownload = document.getElementById("downloadGeneratedAudio");
-      generatedDownload.style.display = "none";
-      generatedDownload.removeAttribute("href");
-      generationStatus.textContent = "Müzik üretim sunucusuna bağlanılıyor…";
-      createButton.disabled = true;
-      createButton.textContent = "⏳ Şarkın hazırlanıyor…";
-      try {
-        const endpoint = getMusicApiEndpoint();
-        if (window.location.protocol === "file:" && endpoint.startsWith("/")) {
-          throw new Error("Dosya doğrudan açıldığı için yerel sunucu adresi gerekli (AI bağlantıları bölümünden gir).");
-        }
-        const response = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            title: title || (instrumental ? "İsimsiz enstrümantal" : "İsimsiz şarkı"),
-            lyrics: instrumental ? "" : lyrics,
-            prompt: preparedPrompt,
-            language: instrumental ? "" : language,
-            vocal: instrumental ? "instrumental" : vocal,
-            style, tempo, mood, duration: Number(document.getElementById("songDuration").value), instruments, instrumental
-          })
-        });
-        if (!response.ok) throw new Error("Sunucu yanıtı: " + response.status);
-        const result = await response.json();
-        const audioUrl = result.audioUrl || result.audio_url || result.url;
-        if (!audioUrl) throw new Error("Sunucu yanıtında ses dosyası bağlantısı bulunamadı.");
-        const resolvedAudioUrl = (audioUrl.startsWith("/") && getApiBaseUrl()) ? (getApiBaseUrl() + audioUrl) : audioUrl;
-        lastGeneratedAudioUrl = audioUrl;
-        const ext = (result.format || (audioUrl.toLowerCase().endsWith(".wav") ? "wav" : "mp3")).toLowerCase();
-        generatedAudio.src = resolvedAudioUrl;
-        generatedAudio.style.display = "block";
-        generatedAudio.load();
-        const safeFileName = (title || "al-music").replace(/[^a-z0-9-_ğüşöçıİĞÜŞÖÇ ]/gi, "").trim().replace(/\s+/g, "-") || "al-music";
-        generatedDownload.href = resolvedAudioUrl;
-        generatedDownload.download = safeFileName + "." + ext;
-        generatedDownload.textContent = "⬇️ " + ext.toUpperCase() + " olarak indir";
-        generatedDownload.style.display = "inline-block";
-        generationStatus.textContent = result.message || ("Şarkın oluşturuldu. Dinleyebilir veya " + ext.toUpperCase() + " olarak indirebilirsin. 🎵");
-        document.getElementById("musicApiStatus").textContent = "Durum: Müzik üretim sunucusu yanıt verdi.";
-      } catch (error) {
-        generationStatus.textContent = "Taslağın kaydedildi; ancak gerçek müzik motoruna henüz ulaşılamadı. Sunucu bağlantısı hazır değil veya çalışmıyor. (" + error.message + ")";
-        document.getElementById("musicApiStatus").textContent = "Durum: " + getMusicApiEndpoint() + " sunucusu bekleniyor.";
-      } finally {
-        createButton.disabled = false;
-        createButton.textContent = "🎵 Şarkımı oluştur";
-      }
-    });
-
-    // Başlık ve tarz değiştikçe sağdaki ön izlemeyi güncelle
-    ["songTitle", "style"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", () => {
-        const title = document.getElementById("songTitle").value.trim();
-        const style = document.getElementById("style").value;
-        document.getElementById("previewTitle").textContent = title || "Şarkı adı henüz girilmedi.";
-        document.getElementById("previewStyle").textContent = "Müzik tarzı: " + style;
-      });
-      document.getElementById(id).addEventListener("change", () => {
-        const title = document.getElementById("songTitle").value.trim();
-        const style = document.getElementById("style").value;
-        document.getElementById("previewTitle").textContent = title || "Şarkı adı henüz girilmedi.";
-        document.getElementById("previewStyle").textContent = "Müzik tarzı: " + style;
-      });
-    });
-
-    document.getElementById("copyPrompt").addEventListener("click", async () => {
-      if (!preparedPrompt) {
-        alert("Önce şarkı bilgilerini hazırla.");
-        return;
-      }
-      try {
-        await navigator.clipboard.writeText(preparedPrompt);
-        document.getElementById("saveMessage").textContent =
-          "Şarkı promptu panoya kopyalandı. 📋";
-      } catch (error) {
-        // Clipboard izni olmayan tarayıcılarda seçilebilir metin göster
-        const helper = document.createElement("textarea");
-        helper.value = preparedPrompt;
-        document.body.appendChild(helper);
-        helper.select();
-        const copied = document.execCommand("copy");
-        helper.remove();
-        document.getElementById("saveMessage").textContent = copied
-          ? "Şarkı promptu panoya kopyalandı. 📋"
-          : "Kopyalama izni verilmedi. Promptu seçip elle kopyalayabilirsin.";
-      }
-    });
-
-    // Ses dosyasını yükleme ve dinleme
-    const myVoice = document.getElementById("myVoice");
-    const audioPreview = document.getElementById("audioPreview");
-    const fileName = document.getElementById("fileName");
-    const volumeControl = document.getElementById("volumeControl");
-    let selectedAudioFile = null;
-    let selectedAudioUrl = null;
-
-    myVoice.addEventListener("change", () => {
-      const file = myVoice.files && myVoice.files[0];
-      if (!file) return;
-
-      const looksLikeAudio = file.type.startsWith("audio/") || /\.(mp3|wav|m4a|aac|ogg|flac|wma|aiff?)$/i.test(file.name);
-      if (!looksLikeAudio) {
-        fileName.textContent = "Lütfen geçerli bir ses dosyası seç.";
-        myVoice.value = "";
-        return;
-      }
-
-      selectedAudioFile = file;
-      audioPreview.pause();
-      if (selectedAudioUrl) URL.revokeObjectURL(selectedAudioUrl);
-      selectedAudioUrl = URL.createObjectURL(file);
-
-      audioPreview.src = selectedAudioUrl;
-      audioPreview.style.display = "block";
-      audioPreview.load();
-
-      fileName.textContent = "Seçilen ses: " + file.name;
-      document.getElementById("voiceMessage").textContent =
-        "Ses dosyan yüklendi. Oynat düğmesine basarak dinleyebilirsin.";
-      document.getElementById("cutStatus").textContent = "";
-      document.getElementById("startTime").value = "0";
-      document.getElementById("endTime").value = "0";
-    });
-
-    volumeControl.addEventListener("input", () => {
-      audioPreview.volume = Number(volumeControl.value);
-    });
-
-    audioPreview.addEventListener("pause", () => clearTimeout(previewStopTimer));
-    audioPreview.addEventListener("ended", () => clearTimeout(previewStopTimer));
-    audioPreview.addEventListener("loadedmetadata", () => {
-      if (Number.isFinite(audioPreview.duration)) {
-        document.getElementById("endTime").value = audioPreview.duration.toFixed(1);
-        document.getElementById("startTime").max = audioPreview.duration;
-        document.getElementById("endTime").max = audioPreview.duration;
-      }
-    });
-
-    // Seçilen aralığı dinlet
-    let previewStopTimer = null;
-    document.getElementById("previewCut").addEventListener("click", async () => {
-      if (!selectedAudioFile || !audioPreview.src) {
-        alert("Önce “Sesimi ekle” bölümünden bir ses dosyası yükle.");
-        return;
-      }
-
-      const start = Number(document.getElementById("startTime").value);
-      const end = Number(document.getElementById("endTime").value);
-
-      if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start) {
-        alert("Başlangıç ve bitiş saniyelerini kontrol et. Bitiş, başlangıçtan büyük olmalı.");
-        return;
-      }
-      if (Number.isFinite(audioPreview.duration) && end > audioPreview.duration) {
-        alert("Bitiş süresi ses dosyasının toplam süresinden uzun olamaz.");
-        return;
-      }
-
-      clearTimeout(previewStopTimer);
-      audioPreview.pause();
-      audioPreview.currentTime = start;
-
-      try {
-        await audioPreview.play();
-        previewStopTimer = setTimeout(() => audioPreview.pause(), (end - start) * 1000);
-        document.getElementById("cutStatus").textContent =
-          "Seçtiğin bölüm çalıyor: " + start + "–" + end + " saniye.";
-      } catch (error) {
-        document.getElementById("cutStatus").textContent =
-          "Ses başlatılamadı. Oynat düğmesine tekrar basmayı dene.";
-      }
-    });
-
-    // AudioBuffer bölümünü WAV dosyası olarak indir
-    function audioBufferToWav(buffer, startSeconds, endSeconds) {
-      const sampleRate = buffer.sampleRate;
-      const startFrame = Math.floor(startSeconds * sampleRate);
-      const endFrame = Math.min(buffer.length, Math.floor(endSeconds * sampleRate));
-      const frameCount = endFrame - startFrame;
-      const channelCount = buffer.numberOfChannels;
-
-      if (frameCount <= 0) throw new Error("Seçilen ses aralığı boş.");
-
-      const bytesPerSample = 2;
-      const blockAlign = channelCount * bytesPerSample;
-      const dataSize = frameCount * blockAlign;
-      const arrayBuffer = new ArrayBuffer(44 + dataSize);
-      const view = new DataView(arrayBuffer);
-
-      function writeString(offset, value) {
-        for (let i = 0; i < value.length; i++) {
-          view.setUint8(offset + i, value.charCodeAt(i));
-        }
-      }
-
-      writeString(0, "RIFF");
-      view.setUint32(4, 36 + dataSize, true);
-      writeString(8, "WAVE");
-      writeString(12, "fmt ");
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, channelCount, true);
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, sampleRate * blockAlign, true);
-      view.setUint16(32, blockAlign, true);
-      view.setUint16(34, 16, true);
-      writeString(36, "data");
-      view.setUint32(40, dataSize, true);
-
-      let offset = 44;
-      for (let frame = 0; frame < frameCount; frame++) {
-        for (let channel = 0; channel < channelCount; channel++) {
-          let sample = buffer.getChannelData(channel)[startFrame + frame];
-          sample = Math.max(-1, Math.min(1, sample));
-          view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
-          offset += 2;
-        }
-      }
-      return new Blob([arrayBuffer], { type: "audio/wav" });
-    }
-
-    document.getElementById("cutAudio").addEventListener("click", async () => {
-      if (!selectedAudioFile) {
-        alert("Önce “Sesimi ekle” bölümünden bir ses dosyası yükle.");
-        return;
-      }
-
-      const start = Number(document.getElementById("startTime").value);
-      const end = Number(document.getElementById("endTime").value);
-
-      if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start) {
-        alert("Başlangıç ve bitiş saniyelerini kontrol et. Bitiş, başlangıçtan büyük olmalı.");
-        return;
-      }
-
-      const cutButton = document.getElementById("cutAudio");
-      cutButton.disabled = true;
-      document.getElementById("cutStatus").textContent = "Ses hazırlanıyor, lütfen bekle...";
-
-      let audioContext;
-      try {
-        const fileData = await selectedAudioFile.arrayBuffer();
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) throw new Error("Bu tarayıcı ses düzenlemeyi desteklemiyor.");
-
-        audioContext = new AudioContextClass();
-        const decodedBuffer = await audioContext.decodeAudioData(fileData);
-
-        if (end > decodedBuffer.duration) {
-          throw new Error("Bitiş süresi ses dosyasının toplam süresinden uzun olamaz.");
-        }
-
-        const wavBlob = audioBufferToWav(decodedBuffer, start, end);
-        const downloadUrl = URL.createObjectURL(wavBlob);
-        const link = document.createElement("a");
-        link.href = downloadUrl;
-        link.download = "sarkim-ai-kesilen-ses.wav";
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(downloadUrl), 10000);
-
-        document.getElementById("cutStatus").textContent =
-          "Kesilen ses WAV dosyası olarak indirildi. 🎵";
-      } catch (error) {
-        document.getElementById("cutStatus").textContent =
-          "İşlem yapılamadı: " + error.message;
-      } finally {
-        if (audioContext && audioContext.close) await audioContext.close();
-        cutButton.disabled = false;
-      }
-    });
-
-    // Önceki taslak varsa alanlara geri getir
-    try {
-      const savedDraft = localStorage.getItem("sarkimAiDraft");
-      if (savedDraft) {
-        const draft = JSON.parse(savedDraft);
-        document.getElementById("songTitle").value = draft.title || "";
-        document.getElementById("lyrics").value = draft.lyrics || "";
-        document.getElementById("prompt").value = draft.extraPrompt || "";
-        document.getElementById("language").value = draft.language || "Türkçe";
-        document.getElementById("vocal").value = draft.vocal || "Kadın vokal";
-        document.getElementById("style").value = draft.style || "Türkçe Pop";
-        if (draft.tempo) document.getElementById("tempo").value = draft.tempo;
-        if (draft.mood) document.getElementById("mood").value = draft.mood;
-        const savedMode = draft.musicMode === "basic" || draft.musicMode === "instrumental" || draft.instrumental ? "basic" : "special";
-        setMusicMode(savedMode);
-        const savedInstruments = draft.instruments || [];
-        document.querySelectorAll(".checks input").forEach((checkbox) => {
-          checkbox.checked = savedInstruments.includes(checkbox.value);
-        });
-        promptCount.textContent = (draft.extraPrompt || "").length.toLocaleString("tr-TR");
-        document.getElementById("previewTitle").textContent = draft.title || "Şarkı adı henüz girilmedi.";
-        document.getElementById("previewStyle").textContent = "Müzik tarzı: " + (draft.style || "Türkçe Pop");
-        document.getElementById("projectInfo").textContent =
-          "Önceki şarkı taslağın bulundu. Müzik oluştur bölümünde alanlara geri yüklendi.";
-      }
-    } catch (error) {
-      document.getElementById("projectInfo").textContent =
-        "Önceki taslak okunamadı; yeni bir taslak oluşturabilirsin.";
-    }
-
-    // Sağdaki çalışma alanı: tarayıcıda saklanan şarkı taslağını göster
-    function renderWorkArea() {
-      const target = document.getElementById("workArea");
-      if (!target) return;
-      try {
-        const draft = JSON.parse(localStorage.getItem("sarkimAiDraft") || "null");
-        if (!draft) {
-          target.innerHTML = '<p class="field-hint">Henüz kayıt yok.</p>';
-          return;
-        }
-        const item = document.createElement("div");
-        item.className = "work-item";
-        const title = document.createElement("strong");
-        title.textContent = draft.title || "İsimsiz şarkı";
-        const meta = document.createElement("small");
-        meta.textContent = [draft.language, draft.style, draft.updatedAt].filter(Boolean).join(" · ");
-        item.append(title, meta);
-        target.replaceChildren(item);
-      } catch (_) {
-        target.textContent = "Kayıt okunamadı.";
-      }
-    }
-    renderWorkArea();
-
-    // Sanatçı referans görseli: yalnızca bu tarayıcı oturumu boyunca ön izlenir
-    let artistImageUrl = null;
-    document.getElementById("artistImage").addEventListener("change", (event) => {
-      const file = event.target.files && event.target.files[0];
-      const preview = document.getElementById("artistImagePreview");
-      if (!file) return;
-      const looksLikeImage = file.type.startsWith("image/") || /\.(png|jpe?g|webp|gif|bmp|svg)$/i.test(file.name);
-      if (!looksLikeImage) {
-        document.getElementById("artistStatus").textContent = "Lütfen bir görsel dosyası seç.";
-        return;
-      }
-      if (artistImageUrl) URL.revokeObjectURL(artistImageUrl);
-      artistImageUrl = URL.createObjectURL(file);
-      preview.src = artistImageUrl;
-      preview.style.display = "block";
-      document.getElementById("artistStatus").textContent = "Görsel ön izlemeye hazır.";
-    });
-    document.getElementById("saveArtist").addEventListener("click", () => {
-      const artist = {
-        name: document.getElementById("artistName").value.trim(),
-        look: document.getElementById("artistLook").value.trim()
+      const instrumental = musicMode.value === "basic" || language === "Enstrümantal";
+      const lyrics = document.getElementById("lyrics").value.trim();
+      if (!lyrics && !instrumental) { alert("Özel modda şarkı sözü yaz."); return; }
+      const instruments = Array.from(document.querySelectorAll("#instrumentChoices input:checked")).map((c) => c.value);
+      const title = document.getElementById("songTitle").value.trim() || "İsimsiz şarkı";
+      const payload = {
+        title, lyrics: instrumental ? "" : lyrics, prompt: document.getElementById("prompt").value.trim(),
+        language: instrumental ? "Enstrümantal" : language, vocal: instrumental ? "instrumental" : document.getElementById("vocal").value,
+        style: document.getElementById("style").value, tempo: document.getElementById("tempo").value,
+        mood: document.getElementById("mood").value, duration: Number(document.getElementById("songDuration").value),
+        instruments, instrumental
       };
+      localStorage.setItem("sarkimAiDraft", JSON.stringify({ ...payload, updatedAt: new Date().toLocaleString("tr-TR") }));
+      renderWork();
+      btn.disabled = true; btn.textContent = "⏳ Hazırlanıyor…";
       try {
-        localStorage.setItem("sarkimAiArtist", JSON.stringify(artist));
-        document.getElementById("artistStatus").textContent = "Sanatçı bilgileri bu tarayıcıya kaydedildi.";
-      } catch (_) {
-        document.getElementById("artistStatus").textContent = "Tarayıcı kaydına izin verilmedi.";
-      }
+        const res = await fetch((getApiBase() || "") + "/api/music/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Sunucu hatası");
+        const url = data.audioUrl || data.audio_url;
+        const fullUrl = (url.startsWith("/") && getApiBase()) ? getApiBase() + url : url;
+        lastGeneratedAudioUrl = url;
+        const aud = document.getElementById("generatedAudio"); aud.src = fullUrl; aud.style.display = "block"; aud.load();
+        const dl = document.getElementById("downloadGeneratedAudio"); dl.href = fullUrl; dl.download = title + "." + (data.format || "mp3"); dl.style.display = "inline-block";
+        document.getElementById("generationStatus").textContent = data.message || "Hazır!";
+      } catch (e) { document.getElementById("generationStatus").textContent = "Hata: " + e.message; }
+      finally { btn.disabled = false; btn.textContent = "🎵 Şarkımı oluştur"; }
     });
-    try {
-      const artist = JSON.parse(localStorage.getItem("sarkimAiArtist") || "null");
-      if (artist) {
-        document.getElementById("artistName").value = artist.name || "";
-        document.getElementById("artistLook").value = artist.look || "";
-      }
-    } catch (_) {}
-
-    // Klip dosyaları için yerel ön izleme
-    const clipMediaInput = document.getElementById("clipMedia");
-    const clipGallery = document.getElementById("clipGallery");
-    let clipObjectUrls = [];
-    clipMediaInput.addEventListener("change", () => {
-      clipObjectUrls.forEach((url) => URL.revokeObjectURL(url));
-      clipObjectUrls = [];
-      clipGallery.replaceChildren();
-      Array.from(clipMediaInput.files || []).forEach((file) => {
-        const url = URL.createObjectURL(file);
-        clipObjectUrls.push(url);
-        const wrap = document.createElement("div");
-        wrap.className = "work-item";
-        const caption = document.createElement("small");
-        caption.textContent = file.name;
-        let media;
-        if (file.type.startsWith("image/")) {
-          media = document.createElement("img");
-          media.alt = file.name;
-          media.style.cssText = "width:100%;max-height:190px;object-fit:contain;border-radius:8px;";
-        } else if (file.type.startsWith("video/")) {
-          media = document.createElement("video");
-          media.controls = true;
-          media.style.cssText = "width:100%;max-height:220px;border-radius:8px;";
-        } else {
-          return;
-        }
-        media.src = url;
-        wrap.append(media, caption);
-        clipGallery.append(wrap);
-      });
-      document.getElementById("clipStatus").textContent =
-        clipMediaInput.files.length + " medya dosyası seçildi. Ön izleme hazır.";
-    });
-
-    let clipAudioUrl = null;
-    document.getElementById("clipAudio").addEventListener("change", (event) => {
-      const file = event.target.files && event.target.files[0];
-      const player = document.getElementById("clipAudioPreview");
-      if (!file) return;
-      const looksLikeClipAudio = file.type.startsWith("audio/") || /\.(mp3|wav|m4a|aac|ogg|flac|wma|aiff?)$/i.test(file.name);
-      if (!looksLikeClipAudio) {
-        document.getElementById("clipStatus").textContent = "Lütfen ses dosyası seç.";
-        return;
-      }
-      if (clipAudioUrl) URL.revokeObjectURL(clipAudioUrl);
-      clipAudioUrl = URL.createObjectURL(file);
-      player.src = clipAudioUrl;
-      player.style.display = "block";
-      player.load();
-      document.getElementById("clipStatus").textContent = "Klip müziği yüklendi ve dinlemeye hazır.";
-    });
-
-    document.getElementById("saveClipPlan").addEventListener("click", () => {
-      const plan = {
-        title: document.getElementById("clipTitle").value.trim(),
-        scenes: document.getElementById("clipScenes").value.trim(),
-        format: document.getElementById("clipFormat").value,
-        duration: document.getElementById("clipDuration").value,
-        syncNotes: document.getElementById("syncNotes").value.trim()
-      };
-      try {
-        localStorage.setItem("sarkimAiClipPlan", JSON.stringify(plan));
-        document.getElementById("clipStatus").textContent = "Klip planı bu tarayıcıya kaydedildi.";
-      } catch (_) {
-        document.getElementById("clipStatus").textContent = "Klip planı kaydedilemedi.";
-      }
-    });
-    document.getElementById("previewClip").addEventListener("click", () => {
-      const area = document.getElementById("clipPreviewArea");
-      area.replaceChildren();
-      const heading = document.createElement("h3");
-      heading.textContent = document.getElementById("clipTitle").value.trim() || "Klip ön izlemesi";
-      const format = document.createElement("p");
-      format.className = "field-hint";
-      format.textContent = document.getElementById("clipFormat").value + " · " + document.getElementById("clipDuration").value + " saniye";
-      const scenes = document.createElement("p");
-      scenes.className = "note";
-      scenes.style.whiteSpace = "pre-wrap";
-      scenes.textContent = document.getElementById("clipScenes").value.trim() || "Henüz sahne planı yazılmadı.";
-      area.append(heading, format, scenes);
-      document.getElementById("clipStatus").textContent =
-        "Sahne planı ön izlemesi oluşturuldu. Bu henüz render edilmiş MP4 klip değildir.";
-    });
-
     document.getElementById("renderClipMp4").addEventListener("click", async () => {
       const btn = document.getElementById("renderClipMp4");
-      const statusEl = document.getElementById("clipStatus");
-      const videoEl = document.getElementById("renderedVideo");
-      const dlEl = document.getElementById("downloadRenderedVideo");
-      const clipAudioInput = document.getElementById("clipAudio");
-      const clipTitleVal = document.getElementById("clipTitle").value.trim() || "AL MUSIC Klip";
-      const clipDurationVal = document.getElementById("clipDuration").value || "60";
-      const clipFormatVal = document.getElementById("clipFormat").value || "16:9";
-
-      const formData = new FormData();
-      formData.append("title", clipTitleVal);
-      formData.append("duration", clipDurationVal);
-      formData.append("format", clipFormatVal);
-      if (clipAudioInput.files && clipAudioInput.files[0]) {
-        formData.append("audio", clipAudioInput.files[0]);
-      } else if (lastGeneratedAudioUrl) {
-        formData.append("existingAudioUrl", lastGeneratedAudioUrl);
-      }
-      Array.from(clipMediaInput.files || []).forEach((file) => {
-        if (file.type.startsWith("image/") || /\.(png|jpe?g|webp|bmp)$/i.test(file.name)) {
-          formData.append("images", file);
-        }
-      });
-
-      videoEl.pause();
-      videoEl.removeAttribute("src");
-      videoEl.style.display = "none";
-      dlEl.style.display = "none";
-      btn.disabled = true;
-      btn.textContent = "⏳ MP4 klip hazırlanıyor…";
-      statusEl.textContent = "Görseller ve müzik birleştirilerek MP4 klip oluşturuluyor, lütfen bekle…";
-
+      const fd = new FormData();
+      fd.append("title", document.getElementById("clipTitle").value.trim() || "AL MUSIC Klip");
+      fd.append("duration", document.getElementById("clipDuration").value);
+      fd.append("format", document.getElementById("clipFormat").value);
+      const af = document.getElementById("clipAudio").files[0];
+      if (af) fd.append("audio", af); else if (lastGeneratedAudioUrl) fd.append("existingAudioUrl", lastGeneratedAudioUrl);
+      for (const f of document.getElementById("clipMedia").files) { if (f.type.startsWith("image/")) fd.append("images", f); }
+      btn.disabled = true; document.getElementById("clipStatus").textContent = "MP4 hazırlanıyor…";
       try {
-        const res = await fetch(getVideoApiEndpoint(), { method: "POST", body: formData });
+        const res = await fetch((getApiBase() || "") + "/api/video/generate", { method: "POST", body: fd });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || ("Sunucu yanıtı: " + res.status));
-        const vUrl = data.videoUrl;
-        if (!vUrl) throw new Error("Sunucu yanıtında video bağlantısı bulunamadı.");
-        const resolvedVideoUrl = (vUrl.startsWith("/") && getApiBaseUrl()) ? (getApiBaseUrl() + vUrl) : vUrl;
-        videoEl.src = resolvedVideoUrl;
-        videoEl.style.display = "block";
-        videoEl.load();
-        const safeVidName = clipTitleVal.replace(/[^a-z0-9-_ğüşöçıİĞÜŞÖÇ ]/gi, "").trim().replace(/\s+/g, "-") || "al-music-klip";
-        dlEl.href = resolvedVideoUrl;
-        dlEl.download = safeVidName + ".mp4";
-        dlEl.style.display = "inline-block";
-        statusEl.textContent = "MP4 klip hazır! Aşağıdan izleyebilir veya indirebilirsin. 🎬";
-        document.getElementById("videoApiStatus").textContent = "Durum: Video oluşturucu çalışıyor. ✓";
-      } catch (err) {
-        statusEl.textContent = "MP4 klip oluşturulamadı: " + err.message;
-        document.getElementById("videoApiStatus").textContent = "Durum: Video oluşturucuya ulaşılamadı.";
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "🎬 MP4 Klip Oluştur ve İndir";
-      }
+        if (!res.ok || !data.videoUrl) throw new Error(data.error || "Video hatası");
+        const fullUrl = (data.videoUrl.startsWith("/") && getApiBase()) ? getApiBase() + data.videoUrl : data.videoUrl;
+        const v = document.getElementById("renderedVideo"); v.src = fullUrl; v.style.display = "block"; v.load();
+        const dl = document.getElementById("downloadRenderedVideo"); dl.href = fullUrl; dl.style.display = "inline-block";
+        document.getElementById("clipStatus").textContent = "MP4 hazır! 🎬";
+      } catch (e) { document.getElementById("clipStatus").textContent = "Hata: " + e.message; }
+      finally { btn.disabled = false; }
     });
-    try {
-      const plan = JSON.parse(localStorage.getItem("sarkimAiClipPlan") || "null");
-      if (plan) {
-        document.getElementById("clipTitle").value = plan.title || "";
-        document.getElementById("clipScenes").value = plan.scenes || "";
-        document.getElementById("clipFormat").value = plan.format || "Instagram Reels / TikTok (9:16)";
-        document.getElementById("clipDuration").value = plan.duration || "60";
-        document.getElementById("syncNotes").value = plan.syncNotes || "";
-      }
-    } catch (_) {}
-
-    // Akıllı kontrol: mevcut yerel özellikleri ve dış servis gerektiren işleri raporla
-    document.getElementById("runCheck").addEventListener("click", () => {
-      const checks = [
-        ["Menü ve sayfa geçişleri", !!document.querySelector("nav button[data-page='music']") && !!document.getElementById("music")],
-        ["Şarkı sözleri ve müzik ayarları", !!document.getElementById("lyrics") && !!document.getElementById("vocal") && !!document.getElementById("style")],
-        ["Basit / Özel müzik modu", !!document.getElementById("musicMode") && !!document.getElementById("basicModeBtn") && !!document.getElementById("specialModeBtn")],
-        ["Tarayıcıda taslak saklama", !!window.localStorage],
-        ["Ses yükleme ve oynatma", !!document.getElementById("myVoice") && !!document.getElementById("audioPreview")],
-        ["Ses kesme / WAV dışa aktarma kodu", typeof audioBufferToWav === "function"],
-        ["Klip medya ön izlemesi", !!document.getElementById("clipMedia") && !!document.getElementById("clipGallery")],
-        ["Klip planı kaydetme", !!document.getElementById("saveClipPlan")],
-        ["Sanatçı taslağı", !!document.getElementById("saveArtist")],
-        ["AI entegrasyon hazırlık alanı", !!document.getElementById("musicApiStatus") && !!document.getElementById("videoApiStatus")]
-      ];
-      const report = document.getElementById("checkReport");
-      report.replaceChildren();
-      const summary = document.createElement("p");
-      const passed = checks.filter((item) => item[1]).length;
-      summary.textContent = "Yerel arayüz kontrolü: " + passed + "/" + checks.length + " kontrol hazır.";
-      report.append(summary);
-      const list = document.createElement("ul");
-      list.className = "status-list";
-      checks.forEach(([name, ok]) => {
-        const li = document.createElement("li");
-        li.textContent = (ok ? "✓ " : "⚠ ") + name + (ok ? " — bulundu" : " — eksik");
-        list.append(li);
-      });
-      report.append(list);
-      const pending = document.createElement("p");
-      pending.className = "note";
-      pending.textContent = "Henüz bağlı olmayan dış hizmetler: gerçek yapay zekâ müzik üretimi, otomatik sanatçı/görsel üretimi, dudak senkronu, video render ve MP4 indirme, kullanıcı hesabı, çevrim içi veritabanı ve kredi sistemi. Bunlar için sağlayıcı seçimi, güvenli sunucu ve API anahtarları gerekir. HTML arayüzü tek başına bu servisleri çalıştıramaz.";
-      report.append(pending);
-    });
-
+    function renderWork() {
+      const target = document.getElementById("workArea");
+      const d = JSON.parse(localStorage.getItem("sarkimAiDraft") || "null");
+      if (!d) return;
+      document.getElementById("previewTitle").textContent = d.title;
+      document.getElementById("previewStyle").textContent = d.style;
+      target.innerHTML = '<div class="work-item"><strong>' + d.title + '</strong><br><small>' + d.language + ' · ' + d.style + '</small></div>';
+    }
+    renderWork();
   </script>
 </body>
 </html>
