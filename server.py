@@ -1,10 +1,9 @@
-"""AL MUSIC v3 - HeartMuLa uzak AI muzik koprusu + yerel sentezleyici + MP3/MP4 motoru."""
+"""AL MUSIC v3.1 - HeartMuLa uzak AI muzik koprusu + yerel sentezleyici + MP3/MP4 motoru."""
 from __future__ import annotations
 
 import asyncio
 import math
 import os
-import random
 import re
 import shutil
 import struct
@@ -18,7 +17,7 @@ from typing import Any, List, Optional
 
 import requests
 import uvicorn
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -51,9 +50,8 @@ SPACE_ID = os.getenv("HEARTMULA_SPACE", "mrfakename/HeartMuLa").strip() or "mrfa
 HF_TOKEN = os.getenv("HF_TOKEN", "").strip() or None
 FALLBACK_TO_SYNTH = os.getenv("FALLBACK_TO_SYNTH", "1").strip() not in ("0", "false", "False", "hayir")
 
-app = FastAPI(title="AL MUSIC v3 - HeartMuLa + MP3/MP4", version="3.0.0")
+app = FastAPI(title="AL MUSIC v3.1 - HeartMuLa + MP3/MP4", version="3.1.0")
 
-# Arayüz doğrudan dosyadan açılsa bile yerel sunucuya bağlanabilsin
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -67,6 +65,43 @@ app.mount("/generated", StaticFiles(directory=str(GENERATED_DIR)), name="generat
 _gradio_client: Any = None
 _client_lock = asyncio.Lock()
 _generation_lock = asyncio.Lock()
+
+LANG_TAG_MAP = {
+    "Türkçe": "Turkish vocal, Anatolian phrasing",
+    "Kurmancî": "Kurdish Kurmanji vocal",
+    "Soranî": "Kurdish Sorani vocal",
+    "Zazakî": "Zaza vocal",
+    "Korece": "Korean K-ballad/pop phrasing",
+    "İngilizce": "English vocal",
+    "Arapça": "Arabic maqam phrasing",
+    "Almanca": "German vocal",
+    "Fransızca": "French vocal",
+    "İspanyolca": "Spanish vocal",
+    "İtalyanca": "Italian vocal",
+    "Rusça": "Russian vocal",
+    "Japonca": "Japanese vocal",
+    "Çince": "Mandarin vocal",
+    "Farsça": "Persian vocal",
+    "Enstrümantal": "instrumental only, no vocals",
+    "Diğer": "multilingual expressive phrasing",
+}
+
+INSTRUMENT_TAG_MAP = {
+    "Bağlama": "saz, baglama, plucked folk lute",
+    "Divan sazı": "deep baglama, anatolian lute",
+    "Ney": "ney flute, breathy woodwind",
+    "Keman": "violin, expressive strings",
+    "Çello": "cello, warm low strings",
+    "Piyano": "acoustic grand piano",
+    "Elektrik piyano": "rhodes electric piano",
+    "Ud": "oud, fretless lute",
+    "Kanun": "qanun, hammered zither",
+    "Bateri": "acoustic drum kit, tight groove",
+    "Synthesizer": "warm analog synth pad",
+    "Bas gitar": "clean electric bass",
+    "Akustik gitar": "fingerstyle acoustic guitar",
+    "Elektrik gitar": "clean electric guitar",
+}
 
 
 def get_ffmpeg_exe() -> Optional[str]:
@@ -116,12 +151,33 @@ def safe_slug(text: str) -> str:
 
 
 def make_tags(req: MusicRequest) -> str:
-    values = [req.style, req.tempo, req.mood, req.language, req.vocal]
-    values.extend(req.instruments)
-    if req.instrumental:
-        values.extend(["instrumental", "no vocals"])
-    tags = [" ".join(str(v).replace("\n", " ").split()) for v in values if str(v).strip()]
-    return ",".join(tags) or "warm,melodic"
+    parts: list[str] = []
+    if req.style:
+        parts.append(req.style.strip())
+    if req.tempo and req.tempo != "Otomatik / Tarza uygun":
+        parts.append(req.tempo.strip())
+    if req.mood and req.mood != "Duyguya göre otomatik":
+        parts.append(req.mood.strip())
+
+    for inst in req.instruments[:8]:
+        parts.append(INSTRUMENT_TAG_MAP.get(inst, inst))
+
+    if req.instrumental or req.language == "Enstrümantal":
+        parts.extend(["instrumental only", "no vocals", "no singing"])
+    else:
+        lang_tag = LANG_TAG_MAP.get(req.language, req.language)
+        if lang_tag:
+            parts.append(lang_tag)
+        if req.vocal and req.vocal != "instrumental":
+            parts.append(req.vocal)
+
+    seen, clean = set(), []
+    for p in parts:
+        k = " ".join(str(p).replace("\n", " ").split()).lower()
+        if k and k not in seen:
+            seen.add(k)
+            clean.append(" ".join(str(p).replace("\n", " ").split()))
+    return ", ".join(clean[:14]) or "warm, melodic, balanced mix"
 
 
 def find_gradio_file(result: Any) -> Path:
@@ -143,11 +199,18 @@ def convert_to_mp3(source_path: Path, mp3_path: Path) -> bool:
     ffmpeg = get_ffmpeg_exe()
     if not ffmpeg:
         return False
+    audio_filter = (
+        "highpass=f=35,"
+        "equalizer=f=260:width_type=q:w=1.5:g=-3,"
+        "alimiter=limit=0.89"
+    )
     cmd = [
         ffmpeg,
         "-y",
         "-i",
         str(source_path),
+        "-af",
+        audio_filter,
         "-codec:a",
         "libmp3lame",
         "-b:a",
@@ -170,7 +233,6 @@ def estimate_duration(lyrics: str, requested: int) -> int:
     if not text or text == "[Instrumental]":
         return 90
     words = len(text.split())
-    # Ortalama şarkı akışı: ~2.1 kelime/sn + giriş/çıkış payı
     est = int(words / 2.1) + 25
     return max(60, min(360, est))
 
@@ -184,9 +246,8 @@ def create_rich_track_wav(
     instruments: Optional[List[str]] = None,
 ) -> None:
     """
-    Yumuşak, temiz ve cızırtısız yerel enstrümantal sentezleyici:
-    Beyaz gürültü (radyo paraziti) içermez; 44.1 kHz alçak geçiren filtreli
-    sıcak piyano/pad tınısı ve yumuşak bas kullanır.
+    Daha dengeli ve uğultusu azaltılmış yerel enstrümantal yedek sentezleyici:
+    Alt frekans yığılmasını ve sert yankı geri beslemesini sınırlar.
     """
     duration_sec = max(20, min(180, int(duration_sec or 60)))
     sample_rate = 44100
@@ -212,8 +273,8 @@ def create_rich_track_wav(
         k in mood_low for k in ("mistik", "gizemli")
     ):
         root = 57
-        scale = [0, 1, 4, 5, 7, 8, 10, 12]
-        chords = [[0, 4, 7], [1, 5, 8], [5, 8, 12], [0, 4, 7]]
+        scale = [0, 2, 3, 5, 7, 8, 10, 12]
+        chords = [[0, 3, 7], [5, 8, 12], [7, 10, 14], [0, 3, 7]]
     elif any(k in mood_low for k in ("hüzün", "melankol", "derin", "özlem", "dramatik", "gerilim")) or any(
         k in style_low for k in ("türkü", "halk", "blues", "lo-fi", "rap", "trap")
     ):
@@ -228,8 +289,12 @@ def create_rich_track_wav(
     verse_motif = [0, 2, 4, 3, 2, 0, 1, 2]
     chorus_motif = [4, 5, 7, 5, 4, 3, 2, 4]
 
+    inst_set = {x.lower() for x in (instruments or [])}
+    has_strings = any(k in " ".join(inst_set) for k in ("keman", "çello", "yaylı", "orkestra", "viyola"))
+    has_perc = any(k in " ".join(inst_set) for k in ("bateri", "davul", "darbuka", "bendir", "tabla", "cajon"))
+
     buf = [0.0] * total_samples
-    delay_samples = int(beat_dur * 0.5 * sample_rate)
+    delay_samples = int(beat_dur * 0.375 * sample_rate)
 
     def add_sample(idx: int, val: float) -> None:
         if 0 <= idx < total_samples:
@@ -250,8 +315,7 @@ def create_rich_track_wav(
         bar_start = int(bar * bar_dur * sample_rate)
         bar_len = int(bar_dur * sample_rate)
 
-        # 1) Sıcak, saf sinüs akor pad (sıfır cızırtı)
-        pad_gain = 0.12 if section == "chorus" else 0.085
+        pad_gain = (0.095 if has_strings else 0.075) if section == "chorus" else 0.06
         chord_freqs = [midi_to_hz(root - 12 + n) for n in chord]
         for i in range(bar_len):
             t = i / sample_rate
@@ -259,24 +323,33 @@ def create_rich_track_wav(
             s = sum(math.sin(2 * math.pi * f * t) for f in chord_freqs)
             add_sample(bar_start + i, (s / len(chord_freqs)) * pad_gain * env)
 
-        # 2) Yumuşak derin bas (yalnızca saf sinüs)
         if section != "intro":
             bass_root = midi_to_hz(root - 24 + chord[0])
             for b in (0, 2):
                 b_start = bar_start + int(b * beat_dur * sample_rate)
-                b_len = int(beat_dur * 1.4 * sample_rate)
-                b_gain = 0.18 if section == "chorus" else 0.13
+                b_len = int(beat_dur * 1.1 * sample_rate)
+                b_gain = 0.14 if section == "chorus" else 0.10
                 for i in range(b_len):
                     t = i / sample_rate
-                    env = min(1.0, i / (sample_rate * 0.04)) * math.exp(-2.2 * t / beat_dur)
-                    add_sample(bar_start + (b_start - bar_start) + i, math.sin(2 * math.pi * bass_root * t) * b_gain * env)
+                    env = min(1.0, i / (sample_rate * 0.04)) * math.exp(-2.6 * t / beat_dur)
+                    add_sample(b_start + i, math.sin(2 * math.pi * bass_root * t) * b_gain * env)
 
-        # 3) Yumuşak piyano / elektrik piyano melodisi (harmonikler çok düşük, beyaz gürültü YOK)
+        if has_perc and section in ("verse", "chorus"):
+            for b in range(4):
+                p_start = bar_start + int(b * beat_dur * sample_rate)
+                p_len = int(0.08 * sample_rate)
+                p_gain = 0.06 if b in (0, 2) else 0.035
+                freq = 95.0 if b in (0, 2) else 190.0
+                for i in range(p_len):
+                    t = i / sample_rate
+                    env = math.exp(-38.0 * t)
+                    add_sample(p_start + i, math.sin(2 * math.pi * freq * t) * p_gain * env)
+
         motif = chorus_motif if section == "chorus" else verse_motif
         steps = 4 if section in ("verse", "chorus") else 2
         step_dur = bar_dur / steps
         octave_shift = 12 if section == "chorus" else 0
-        lead_gain = 0.17 if section == "chorus" else (0.13 if section == "verse" else 0.09)
+        lead_gain = 0.15 if section == "chorus" else (0.12 if section == "verse" else 0.08)
         for st in range(steps):
             deg = motif[(bar * 2 + st) % len(motif)]
             note_midi = root + scale[deg % len(scale)] + octave_shift
@@ -284,23 +357,21 @@ def create_rich_track_wav(
                 note_midi = root
             nf = midi_to_hz(note_midi)
             n_start = bar_start + int(st * step_dur * sample_rate)
-            n_len = int(step_dur * 1.15 * sample_rate)
+            n_len = int(step_dur * 1.05 * sample_rate)
             for i in range(n_len):
                 t = i / sample_rate
-                env = min(1.0, i / (sample_rate * 0.03)) * math.exp(-2.4 * t / max(0.3, step_dur))
-                s = math.sin(2 * math.pi * nf * t) + 0.15 * math.sin(4 * math.pi * nf * t)
+                env = min(1.0, i / (sample_rate * 0.03)) * math.exp(-2.6 * t / max(0.3, step_dur))
+                s = math.sin(2 * math.pi * nf * t) + 0.12 * math.sin(4 * math.pi * nf * t)
                 val = s * lead_gain * env
                 add_sample(n_start + i, val)
-                add_sample(n_start + i + delay_samples, val * 0.18)
+                add_sample(n_start + i + delay_samples, val * 0.12)
 
-    # Yumuşak alçak geçiren filtre (tiz sertliği tamamen alır)
-    alpha = 0.18
+    alpha = 0.24
     prev = 0.0
     for i in range(total_samples):
         prev = prev + alpha * (buf[i] - prev)
         buf[i] = prev
 
-    # Başta ve sonda yumuşak geçiş
     fade_in = min(int(sample_rate * 1.5), total_samples // 6)
     fade_out = min(int(sample_rate * 3.0), total_samples // 5)
     for i in range(fade_in):
@@ -308,7 +379,6 @@ def create_rich_track_wav(
     for i in range(fade_out):
         buf[total_samples - 1 - i] *= i / max(1, fade_out)
 
-    # Güvenli normalizasyon (asla patlama/cızırtı yapmaz)
     peak = max((abs(x) for x in buf), default=1.0)
     norm = 0.72 / peak if peak > 0 else 1.0
 
@@ -356,7 +426,6 @@ def serve_index():
     return JSONResponse({"status": "ok", "message": "AL MUSIC API çalışıyor."})
 
 
-
 @app.get("/robots.txt", response_class=PlainTextResponse)
 def robots_txt(request: Request):
     base = str(request.base_url).rstrip("/")
@@ -392,9 +461,8 @@ def health_check():
 async def generate_music(req: MusicRequest):
     slug = safe_slug(req.title)
     uid = uuid.uuid4().hex[:8]
-    duration = estimate_duration(req.lyrics if not req.instrumental else '', req.duration)
+    duration = estimate_duration(req.lyrics if not req.instrumental else "", req.duration)
 
-    # 1) Eğer özel bir HTTP MUSIC_API_URL verilmişse önce onu kullan
     api_url = os.getenv("MUSIC_API_URL", "").strip()
     api_key = os.getenv("MUSIC_API_KEY", "").strip()
     if api_url:
@@ -433,7 +501,6 @@ async def generate_music(req: MusicRequest):
             if not FALLBACK_TO_SYNTH:
                 raise HTTPException(502, f"Harici müzik API hatası: {exc}") from exc
 
-    # 2) Varsayılan ana motor: HeartMuLa (gradio_client)
     lyrics = req.lyrics.strip()
     if req.instrumental and not lyrics:
         lyrics = "[Instrumental]"
@@ -471,7 +538,6 @@ async def generate_music(req: MusicRequest):
         except Exception as exc:
             heartmula_error = str(exc).strip() or exc.__class__.__name__
 
-    # 3) HeartMuLa meşgul/uykuda/hata verdiyse kullanıcıyı yarı yolda bırakma: yerel sentezleyici ile üret
     if not FALLBACK_TO_SYNTH:
         raise HTTPException(502, f"HeartMuLa bağlantısı başarısız: {heartmula_error[:500]}")
 
@@ -504,10 +570,6 @@ async def generate_video(
     audio: Optional[UploadFile] = File(None),
     images: List[UploadFile] = File(default=[]),
 ):
-    """
-    Yüklenen görseller (veya görsel yoksa koyu stüdyo arka planı) ile
-    yüklenen ya da son oluşturulan şarkıyı birleştirip MP4 klip üretir.
-    """
     ffmpeg = get_ffmpeg_exe()
     if not ffmpeg:
         return JSONResponse(
@@ -615,6 +677,6 @@ async def generate_video(
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "8000"))
-    print(f"AL MUSIC v3 (HeartMuLa + MP3/MP4) çalışıyor: http://localhost:{port}")
+    print(f"AL MUSIC v3.1 (HeartMuLa + MP3/MP4) çalışıyor: http://localhost:{port}")
     host = os.getenv("HOST", "0.0.0.0")
     uvicorn.run("server:app", host=host, port=port, reload=False)
